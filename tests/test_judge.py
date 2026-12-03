@@ -109,13 +109,14 @@ def test_http_judge_reads_model_from_env(monkeypatch):
     assert calls[0][1]["model"] == "env-model"
 
 
-def test_http_judge_posts_pinned_model_temperature_seed_and_auth(monkeypatch):
+def test_http_judge_posts_pinned_model_temperature_and_auth(monkeypatch):
     calls = []
 
     def fake_post(url, *, json, headers, timeout):
         calls.append((url, json, headers, timeout))
         return _FakeResponse({"score": 0.75})
 
+    monkeypatch.delenv("EVALGATE_JUDGE_SEED", raising=False)
     monkeypatch.setattr("evalgate.judge.httpx.post", fake_post)
     judge = HttpJudge(model="judge-model", api_key="test-key")
     chunks = [RetrievedChunk("c1", "evidence text", 1.0)]
@@ -126,13 +127,26 @@ def test_http_judge_posts_pinned_model_temperature_seed_and_auth(monkeypatch):
     for _url, payload, headers, timeout in calls:
         assert payload["model"] == "judge-model"
         assert payload["temperature"] == 0
-        assert payload["seed"] == 42
+        assert "seed" not in payload
         assert headers == {"Authorization": "Bearer test-key"}
         assert timeout == pytest.approx(10.0)
         prompt = payload["messages"][0]["content"]
         assert "Q?" in prompt and "A" in prompt
     assert "evidence text" in calls[0][1]["messages"][0]["content"]
     assert "evidence text" not in calls[1][1]["messages"][0]["content"]
+
+
+def test_http_judge_seed_is_opt_in(monkeypatch):
+    calls = []
+
+    def fake_post(url, *, json, headers, timeout):
+        calls.append(json)
+        return _FakeResponse({"score": 0.5})
+
+    monkeypatch.setenv("EVALGATE_JUDGE_SEED", "42")
+    monkeypatch.setattr("evalgate.judge.httpx.post", fake_post)
+    HttpJudge(model="judge-model", api_key="test-key").score_relevancy("Q?", "A")
+    assert calls[0]["seed"] == 42
 
 
 def test_http_judge_fails_closed_when_model_missing(monkeypatch):
