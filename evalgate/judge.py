@@ -37,10 +37,10 @@ class Judge(Protocol):
     """The two generation scores the eval pipeline needs from a judge."""
 
     def score_faithfulness(
-        self, question: str, answer: str, chunks: list[RetrievedChunk]
+        self, question: str, answer: str, chunks: list[RetrievedChunk], /
     ) -> float: ...
 
-    def score_relevancy(self, question: str, answer: str) -> float: ...
+    def score_relevancy(self, question: str, answer: str, /) -> float: ...
 
 
 def clamp_score(score: float) -> float:

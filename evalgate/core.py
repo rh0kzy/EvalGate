@@ -9,12 +9,13 @@ from collections.abc import Callable
 from pydantic import BaseModel
 
 from evalgate.adapters import RagAdapter, RetrievedChunk
-from evalgate.metrics import mrr, recall_at_k
+from evalgate.judge import Judge
+from evalgate.metrics import answer_relevancy, faithfulness, mrr, recall_at_k
 from evalgate.schemas import CaseSet, GoldenCase
 
 
 class EvalRun(BaseModel):
-    """One immutable run record shared by the gate, CLI and storage API."""
+    """One run record shared by the gate, CLI and storage API."""
 
     id: str
     git_sha: str
@@ -41,10 +42,45 @@ _METRIC_COMPUTERS: dict[str, MetricComputer] = {
     "mrr": _mrr,
 }
 
+# A metric score is merged into each per_case entry; these keys belong to the
+# entry itself and must never be overwritten by a metric.
+_RESERVED_PER_CASE_KEYS = frozenset(
+    {"case_id", "question", "answer", "retrieved_chunk_ids"}
+)
+
 
 def register_metric(name: str, computer: MetricComputer) -> None:
-    """Make ``name`` available to ``run_eval`` for subsequent cases/runs."""
+    """Make ``name`` available to ``run_eval`` for subsequent cases/runs.
+
+    Reserved ``per_case`` keys are rejected so a metric cannot overwrite the
+    case identity, question, answer or retrieved chunk ids in the run record.
+    """
+    if name in _RESERVED_PER_CASE_KEYS:
+        raise ValueError(f"reserved per_case key cannot be a metric: {name}")
     _METRIC_COMPUTERS[name] = computer
+
+
+def configure_judge_metrics(judge: Judge) -> None:
+    """Register the judge-backed generation metrics with ``run_eval``.
+
+    Call this once with the judge instance to use before invoking ``run_eval``;
+    subsequent runs can then request ``faithfulness`` and ``answer_relevancy``
+    by name alongside the retrieval metrics. The computers close over ``judge``
+    and delegate to ``evalgate.metrics``, so ``run_eval`` keeps its signature
+    and its iteration logic. A later call rebinds both metrics to the new judge.
+    Judge failures propagate (fail closed); no default score is substituted.
+    """
+
+    def _faithfulness(case: GoldenCase, answer: str, chunks: list[RetrievedChunk]) -> float:
+        return faithfulness(case, answer, chunks, judge)
+
+    def _answer_relevancy(
+        case: GoldenCase, answer: str, _chunks: list[RetrievedChunk]
+    ) -> float:
+        return answer_relevancy(case, answer, judge)
+
+    register_metric("faithfulness", _faithfulness)
+    register_metric("answer_relevancy", _answer_relevancy)
 
 
 def run_eval(cases: CaseSet, adapter: RagAdapter, metrics: list[str]) -> EvalRun:

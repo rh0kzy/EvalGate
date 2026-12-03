@@ -3,7 +3,7 @@ import uuid
 import pytest
 
 from evalgate.adapters import DeterministicStubAdapter, HttpRagAdapter, RetrievedChunk
-from evalgate.core import run_eval
+from evalgate.core import configure_judge_metrics, register_metric, run_eval
 from evalgate.judge import FakeJudge
 from evalgate.schemas import CaseSet, GoldenCase
 
@@ -46,6 +46,7 @@ def test_run_eval_rejects_unknown_metric(cases):
 
 def test_run_eval_returns_judge_metrics(cases):
     judge = FakeJudge(0.9, 0.8)
+    configure_judge_metrics(judge)
     run = run_eval(cases, DeterministicStubAdapter(cases), ["faithfulness", "answer_relevancy"])
     assert run.metrics["faithfulness"] == judge.faithfulness
     assert run.metrics["answer_relevancy"] == judge.relevancy
@@ -53,6 +54,11 @@ def test_run_eval_returns_judge_metrics(cases):
         entry["faithfulness"] == 0.9 and entry["answer_relevancy"] == 0.8
         for entry in run.per_case
     )
+
+
+def test_register_metric_rejects_reserved_per_case_keys():
+    with pytest.raises(ValueError, match="reserved per_case key"):
+        register_metric("case_id", lambda *_args: 0.0)
 
 
 def test_stub_adapter_returns_expected_evidence_and_answer(cases):
