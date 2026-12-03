@@ -1,3 +1,5 @@
+import json
+
 import httpx
 import pytest
 
@@ -183,3 +185,42 @@ def test_http_judge_caches_identical_prompts_and_clamps(monkeypatch):
     assert len(calls) == 2
     assert "Answer: A\n" in calls[0]["messages"][0]["content"]
     assert "Answer: A different\n" in calls[1]["messages"][0]["content"]
+
+
+# Fix round 1: lock down the fail-closed paths claimed in the task report.
+def test_http_judge_fails_closed_on_non_2xx_status(monkeypatch):
+    request = httpx.Request("POST", "https://judge.test/chat/completions")
+    response = httpx.Response(500, request=request, json={"score": 0.9})
+    monkeypatch.setattr("evalgate.judge.httpx.post", lambda *args, **kwargs: response)
+
+    judge = HttpJudge(model="judge-model", api_key="test-key")
+    with pytest.raises(JudgeUnavailable, match="HTTP call failed"):
+        judge.score_relevancy("Q?", "A")
+
+
+def test_http_judge_fails_closed_on_invalid_json(monkeypatch):
+    class InvalidJsonResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            raise json.JSONDecodeError("Expecting value", "not json", 0)
+
+    monkeypatch.setattr(
+        "evalgate.judge.httpx.post", lambda *args, **kwargs: InvalidJsonResponse()
+    )
+
+    judge = HttpJudge(model="judge-model", api_key="test-key")
+    with pytest.raises(JudgeUnavailable, match="HTTP call failed"):
+        judge.score_relevancy("Q?", "A")
+
+
+def test_http_judge_fails_closed_on_nan_score(monkeypatch):
+    monkeypatch.setattr(
+        "evalgate.judge.httpx.post",
+        lambda *args, **kwargs: _FakeResponse({"score": float("nan")}),
+    )
+
+    judge = HttpJudge(model="judge-model", api_key="test-key")
+    with pytest.raises(JudgeUnavailable, match="finite number"):
+        judge.score_relevancy("Q?", "A")
