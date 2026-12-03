@@ -220,6 +220,72 @@ def test_regression_reasons_reach_stderr_and_report(tmp_path, regressed_baseline
     assert "retrieval_recall_at_5" in result.stderr + result.output
 
 
+def test_report_marks_fake_judge_and_stub_adapter_as_synthetic(tmp_path, baseline):
+    result = _invoke(tmp_path, baseline, "--adapter", "stub")
+    assert result.exit_code == 0
+    report = json.loads((tmp_path / "r.json").read_text())
+    assert report["judge_mode"] == "fake"
+    assert report["adapter_mode"] == "stub"
+    assert report["synthetic"] is True
+
+
+def test_write_report_explicit_modes_control_the_synthetic_flag(tmp_path):
+    run = EvalRun(
+        id="modes-1",
+        git_sha="unknown",
+        case_version="v1",
+        metrics={name: 1.0 for name in GATE_METRICS},
+        per_case=[],
+    )
+    diff = compare_runs(run, run)
+    decision = decide_gate(diff, load_thresholds(THRESHOLDS))
+    demo = tmp_path / "demo.json"
+    write_report(
+        demo, run, diff, decision, judge_mode="fake", adapter_mode="demo"
+    )
+    payload = json.loads(demo.read_text())
+    assert payload["judge_mode"] == "fake"
+    assert payload["adapter_mode"] == "demo"
+    assert payload["synthetic"] is True
+
+    measured = tmp_path / "measured.json"
+    write_report(measured, run, diff, decision, judge_mode="http", adapter_mode="http")
+    payload = json.loads(measured.read_text())
+    assert payload["adapter_mode"] == "http"
+    assert payload["synthetic"] is False
+
+
+def test_cli_records_demo_adapter_mode_on_the_report(tmp_path, monkeypatch):
+    zero = EvalRun(
+        id="zero-baseline",
+        git_sha="unknown",
+        case_version="v1",
+        metrics={name: 0.0 for name in GATE_METRICS},
+        per_case=[],
+    )
+    baseline = tmp_path / "zero.json"
+    baseline.write_text(zero.model_dump_json(), encoding="utf-8")
+
+    def fake_post(url, *, json, headers, timeout):  # noqa: A002 -- mirrors httpx kwarg
+        if url.endswith("/retrieve"):
+            return _FakeResponse([{"id": "x", "text": "evidence", "score": 1.0}])
+        return _FakeResponse({"answer": "evidence"})
+
+    monkeypatch.setattr("evalgate.adapters.httpx.post", fake_post)
+    result = _invoke(
+        tmp_path,
+        baseline,
+        "--adapter", "http",
+        "--base-url", "http://demo.invalid",
+        "--adapter-mode", "demo",
+    )
+    assert result.exit_code == 0, result.stderr
+    report = json.loads((tmp_path / "r.json").read_text())
+    assert report["judge_mode"] == "fake"
+    assert report["adapter_mode"] == "demo"
+    assert report["synthetic"] is True
+
+
 def test_write_report_serializes_run_diff_decision_and_default_judge(tmp_path):
     run = EvalRun(
         id="direct-1",
