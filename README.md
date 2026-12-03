@@ -27,8 +27,9 @@ when an allowed drop is exceeded.
 - `api/` — FastAPI run storage and diff endpoint backed by SQLite/Postgres.
 - `web/` — Next.js scorecard: run list plus a red/green metric diff page.
 - `.github/workflows/eval-gate.yml` and `action/action.yml` — CI gate with a
-  committed seed baseline, a validated downloaded baseline artifact, and an
-  always-uploaded report.
+  trusted, measured `baseline.json` artifact produced on main, validated
+  before a PR is judged, and an always-uploaded report. The committed
+  `reports/baseline.json` is a seed used only for local demos, never by CI.
 
 The CLI is the single decision source: CI and the scorecard both consume the
 same `compare_runs` + `decide_gate` result, not a second implementation.
@@ -72,9 +73,19 @@ authored for this repository and dedicated under CC0-1.0 in
 
 ```bash
 python -m venv .venv && .venv/bin/python -m pip install -e '.[test]'
+(cd web && npm install)                        # required by the Python UI tests
 .venv/bin/python -m demo_rag.build_golden       # regenerate 22 authored cases
-.venv/bin/pytest                               # full suite
-cd web && npm install && npm run build          # scorecard build
+.venv/bin/pytest                               # full suite (live links opt-in)
+(cd web && npm run build)                      # production scorecard build
+```
+
+`npm install` must run before `pytest`: the UI contract tests compile TypeScript
+with `web/node_modules/.bin/tsc` and skip with an explicit reason when the
+dependencies are absent. Live README link checks are opt-in so a clean or
+offline checkout stays green:
+
+```bash
+EVALGATE_RUN_NETWORK_TESTS=1 .venv/bin/pytest tests/test_publication.py
 ```
 
 Reproduce the two demo reports in two shells (normal app, then degraded app):
@@ -121,7 +132,9 @@ Public repository: https://github.com/rh0kzy/EvalGate
 
 Open a report JSON (for example `reports/demo-after.json`):
 
-- `judge_mode`, `adapter_mode`, `synthetic` say where the scores came from.
+- `judge_mode`, `adapter_mode`, `synthetic` say where the candidate scores came
+  from. `baseline_measured` and `baseline_seed` say what it was compared
+  against; `measured: true` requires both sides to be real measurements.
   `synthetic: true` means the report must not be presented as a measurement.
 - `run` is the candidate; `diff.baseline_id` identifies what it was compared
   against; `diff.deltas` are signed `candidate - baseline` values.
@@ -155,6 +168,32 @@ For an OpenAI-compatible endpoint, `EVALGATE_JUDGE_BASE_URL` can override the
 default endpoint. Missing key/model, HTTP errors or malformed scores make the
 judge unavailable and the CLI exit `2` with no report. CI pins `--judge http`
 inside the composite action and has no fake fallback; fork PRs without the
-secret therefore fail closed. For a real baseline, keep a validated run with
-`measured: true` (the committed `reports/baseline.json` is a seed, not a
-measurement).
+secret therefore fail closed.
+
+## Trusted baseline in CI
+
+The committed `reports/baseline.json` is a zero seed (`seed: true`,
+`measured: false`) and is only for local demos. CI never uses it: a PR would
+otherwise compare against zero scores and no regression could ever be detected.
+
+`eval-gate.yml` has a producer job on `push` to `main` and on
+`workflow_dispatch`. It runs `python -m cli.evalgate baseline`, which uses the
+real HTTP judge and the real HTTP RAG adapter (no fake/stub option), and writes
+a report with `measured: true`, `synthetic: false` and `seed: false`. That file
+is uploaded as the artifact `baseline.json`. Configure the repository secret
+`EVALGATE_JUDGE_API_KEY` and the variables `EVALGATE_JUDGE_MODEL` and
+`EVALGATE_BASE_URL`; the key is referenced by secret expression only, never
+committed, printed or passed as an action input.
+
+Every PR downloads that artifact from the last successful `main` run and
+validates its provenance (measured, not synthetic, not a seed, http judge and
+adapter, case version `v1`). A missing, corrupt or unmeasured artifact exits
+`1` — there is no seed fallback. `POST /runs` stores each run's `judge_mode`,
+`adapter_mode`, `synthetic` and baseline flags, and a diff against a seed or
+unprovenanced baseline is always blocked. The scorecard shows a `SYNTHETIC`
+badge so demo runs cannot be mistaken for measurements.
+
+Thresholds are read from `config/thresholds.yaml` only. The API resolves them
+via `EVALGATE_THRESHOLDS_PATH`, then an upward search from the module and cwd,
+then the installed package copy `api/data/thresholds.yaml`, so
+`GET /runs/{id}/diff` also works after a normal non-editable install.
