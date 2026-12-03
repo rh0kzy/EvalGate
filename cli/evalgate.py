@@ -72,6 +72,12 @@ def run(
         help="Judge backend: http (default) or fake (tests/demo only). "
         "The stub adapter selects fake unless --judge is explicit.",
     ),
+    adapter_mode: Literal["http", "demo"] = typer.Option(
+        "http",
+        "--adapter-mode",
+        help="Label the HTTP target: demo for the authored offline demo app, "
+        "http for a real RAG app. Demo reports are marked synthetic.",
+    ),
     thresholds: Path = typer.Option(
         DEFAULT_THRESHOLDS_PATH,
         "--thresholds",
@@ -108,7 +114,15 @@ def run(
         candidate = run_eval(caseset, adapter_instance, list(GATE_METRICS))
         diff = compare_runs(baseline_run, candidate)
         decision = decide_gate(diff, thresholds_config)
-        write_report(out, candidate, diff, decision, judge_mode=judge_mode)
+        resolved_adapter_mode = "stub" if adapter == "stub" else adapter_mode
+        write_report(
+            out,
+            candidate,
+            diff,
+            decision,
+            judge_mode=judge_mode,
+            adapter_mode=resolved_adapter_mode,
+        )
     except (OSError, ValueError, JudgeUnavailable, httpx.HTTPError) as exc:
         typer.echo(f"configuration error: {exc}", err=True)
         raise typer.Exit(code=2) from exc

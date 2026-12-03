@@ -278,6 +278,7 @@ def test_cli_records_demo_adapter_mode_on_the_report(tmp_path, monkeypatch):
         "--adapter", "http",
         "--base-url", "http://demo.invalid",
         "--adapter-mode", "demo",
+        "--judge", "fake",
     )
     assert result.exit_code == 0, result.stderr
     report = json.loads((tmp_path / "r.json").read_text())
