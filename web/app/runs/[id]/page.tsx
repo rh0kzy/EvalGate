@@ -79,6 +79,7 @@ export default async function RunPage({ params, searchParams }: RunPageProps) {
           thresholds={thresholds}
           baselineMetrics={baseline.metrics}
           candidateMetrics={candidate.metrics}
+          synthetic={candidate.synthetic === true || baseline.synthetic === true}
         />
       </>
     );

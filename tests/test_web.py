@@ -7,10 +7,22 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WEB = REPO_ROOT / "web"
 CONFIG = REPO_ROOT / "config" / "thresholds.yaml"
 TS_LIB_MODULES = ("verdict.ts", "baseline.ts", "thresholds.ts")
+TSC = WEB / "node_modules" / ".bin" / "tsc"
+
+
+def _require_web_deps() -> None:
+    """UI compile checks need `npm install`; skip clearly when it was not run."""
+    if not TSC.is_file() or not (WEB / "node_modules").is_dir():
+        pytest.skip(
+            "web/node_modules is absent; run `cd web && npm install` before pytest "
+            "to enable the TypeScript compile and UI build checks"
+        )
 
 
 def _source(relative: str) -> str:
@@ -19,9 +31,10 @@ def _source(relative: str) -> str:
 
 def _compile_lib(tmp_path: Path) -> Path:
     """Compile the pure TS helpers to CommonJS so Node can execute them."""
+    _require_web_deps()
     out_dir = tmp_path / "compiled"
     command = [
-        str(WEB / "node_modules" / ".bin" / "tsc"),
+        str(TSC),
         "--noEmit",
         "false",
         "--module",
@@ -56,6 +69,7 @@ def test_scorecard_components_exist():
 
 
 def test_web_build_succeeds():
+    _require_web_deps()
     assert subprocess.run(["npm", "run", "build"], cwd="web", capture_output=True).returncode == 0
 
 

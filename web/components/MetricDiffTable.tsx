@@ -8,6 +8,7 @@ interface MetricDiffTableProps {
   thresholds: Thresholds;
   baselineMetrics: Record<string, number>;
   candidateMetrics: Record<string, number>;
+  synthetic: boolean;
 }
 
 function display(value: number | undefined): string {
@@ -22,6 +23,7 @@ export default function MetricDiffTable({
   thresholds,
   baselineMetrics,
   candidateMetrics,
+  synthetic,
 }: MetricDiffTableProps) {
   const rows = GATE_METRICS.map((metric) => {
     const threshold = thresholds[metric];
@@ -61,6 +63,12 @@ export default function MetricDiffTable({
 
   return (
     <>
+      {synthetic && (
+        <p className="notice" role="status">
+          <span className="badge badge--synthetic">SYNTHETIC</span> This run
+          is not a measured LLM quality result.
+        </p>
+      )}
       <div className="table-scroll">
         <table>
           <caption>

@@ -82,7 +82,10 @@ def test_workflow_has_trusted_baseline_producer_and_no_seed_fallback():
         "only trusted main/dispatch events may produce the baseline"
     )
     steps = producer["steps"]
-    scripts = "\n".join(str(step.get("run", "")) for step in steps)
+    scripts = "\n".join(
+        str(step.get("run", "")) + "\n" + str(step.get("env", {}))
+        for step in steps
+    )
     assert "python -m cli.evalgate baseline" in scripts
     assert "EVALGATE_JUDGE_API_KEY" in scripts
     assert "--judge fake" not in scripts, "the producer must use the real judge only"
@@ -197,7 +200,7 @@ def test_api_resolves_thresholds_from_installed_layout_outside_the_repo(tmp_path
     shutil.copytree(ROOT / "evalgate", site / "evalgate")
     # What the wheel installs as package data (see pyproject.toml).
     package_data = site / "api" / "data"
-    package_data.mkdir(parents=True)
+    package_data.mkdir(parents=True, exist_ok=True)
     shutil.copy2(THRESHOLDS, package_data / "thresholds.yaml")
     assert not (site / "config").exists(), "this layout has no repo config"
 

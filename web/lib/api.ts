@@ -11,6 +11,13 @@ export interface EvalRun {
   case_version: string;
   metrics: Record<string, number>;
   per_case: Array<Record<string, unknown>>;
+  judge_mode?: string;
+  adapter_mode?: string;
+  synthetic?: boolean;
+  measured?: boolean;
+  seed?: boolean;
+  baseline_measured?: boolean;
+  baseline_seed?: boolean;
 }
 
 export interface RunDiff {

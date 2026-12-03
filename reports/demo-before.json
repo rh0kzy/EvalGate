@@ -358,5 +358,8 @@
   "decision": {
     "passed": true,
     "reasons": []
-  }
+  },
+  "measured": false,
+  "baseline_measured": false,
+  "baseline_seed": true
 }

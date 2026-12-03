@@ -29,6 +29,12 @@ test = [
 [tool.setuptools.packages.find]
 include = ["evalgate*", "api*", "cli*"]
 
+[tool.setuptools.package-data]
+# Installed copy for non-editable installs that have no repository config
+# beside api/main.py. Kept in sync with config/thresholds.yaml by the API
+# resolution contract test.
+api = ["data/thresholds.yaml"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

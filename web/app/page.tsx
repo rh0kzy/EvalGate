@@ -27,6 +27,7 @@ export default async function HomePage() {
         id: run.id,
         git_sha: run.git_sha,
         baselineId,
+        synthetic: run.synthetic === true,
         href: `/runs/${encodeURIComponent(run.id)}${
           baselineId ? `?baseline=${encodeURIComponent(baselineId)}` : ""
         }`,

@@ -42,7 +42,7 @@ def _gate_step(steps: list[dict]) -> dict:
 def _resolve_step() -> dict:
     matches = [
         step for step in _steps()
-        if str(step.get("name", "")).startswith("Resolve baseline")
+        if str(step.get("name", "")).startswith("Resolve")
     ]
     assert len(matches) == 1, "workflow must have one baseline resolution step"
     return matches[0]
@@ -117,20 +117,21 @@ def test_workflow_wires_thresholds_judge_and_judge_secret():
     assert "continue-on-error" not in step, "CLI failure must fail the job"
 
 
-def test_baseline_download_removes_seed_and_validates_artifact():
-    """A stale seed must never survive a mismatched or corrupt download."""
+def test_baseline_resolution_uses_only_a_validated_measured_artifact():
+    """CI must never fall back to the committed zero seed."""
     script = _resolve_step()["run"]
+    assert "rm -f reports/baseline.json" in script
+    assert "cp reports/baseline.json" not in script
+    assert "/tmp/baseline-seed.json" not in script
+    assert "exit 1" in script, "missing artifact must fail closed"
+
     download_at = script.index("gh run download")
-    assert "cp reports/baseline.json /tmp/baseline-seed.json" in script[:download_at]
-    assert "rm reports/baseline.json" in script[:download_at], (
-        "relocate the seed before downloading so a mismatched artifact cannot pass test -s"
-    )
     after_download = script[download_at:]
     assert "EvalRun.model_validate" in after_download, (
         "downloaded JSON must be validated explicitly"
     )
-    assert "measured" in after_download, "downloaded baseline must be measured"
-    assert "seed" in after_download, "downloaded baseline must not be a seed"
+    for field in ("measured", "synthetic", "seed", "judge_mode", "adapter_mode"):
+        assert field in after_download, f"artifact {field} must be validated"
     assert "test -s reports/baseline.json" in after_download
 
 

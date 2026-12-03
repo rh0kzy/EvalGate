@@ -8,6 +8,7 @@ export interface ScoreCardRun {
   status: RunStatus;
   baselineId: string | null;
   href: string;
+  synthetic: boolean;
 }
 
 export default function ScoreCard({ runs }: { runs: ScoreCardRun[] }) {
@@ -27,6 +28,11 @@ export default function ScoreCard({ runs }: { runs: ScoreCardRun[] }) {
             <span className={`badge ${statusClass(run.status)}`}>
               {run.status}
             </span>
+            {run.synthetic && (
+              <span className="badge badge--synthetic" title="Not a measured LLM quality result">
+                SYNTHETIC
+              </span>
+            )}
           </div>
           <dl>
             <dt>git sha</dt>

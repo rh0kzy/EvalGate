@@ -148,6 +148,12 @@ h1 {
   border-style: dashed;
 }
 
+.badge--synthetic {
+  color: #6b4b00;
+  background: #fff4d6;
+  border-color: #b58900;
+}
+
 .run-card dl {
   margin: 0.85rem 0 0;
   display: grid;

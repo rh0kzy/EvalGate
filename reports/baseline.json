@@ -10,5 +10,6 @@
     "faithfulness": 0.0,
     "answer_relevancy": 0.0
   },
-  "per_case": []
+  "per_case": [],
+  "synthetic": true
 }

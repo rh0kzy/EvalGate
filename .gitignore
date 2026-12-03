@@ -8,6 +8,8 @@ venv/
 .mypy_cache/
 .coverage
 htmlcov/
+build/
+*.egg-info/
 
 # Node
 node_modules/

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query, status
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -18,8 +19,35 @@ from evalgate.gate import compare_runs, decide_gate, load_thresholds
 from evalgate.schemas import GateDecision, RunDiff
 
 # Thresholds come from this repository file only; never from request input.
-THRESHOLDS_PATH = Path(__file__).resolve().parents[1] / "config" / "thresholds.yaml"
+# An explicit override wins, then an upward search from this module and the
+# process cwd (for editable checkouts), then the copy installed as package
+# data (for a normal non-editable pip install outside the repository).
+THRESHOLDS_ENV = "EVALGATE_THRESHOLDS_PATH"
+CONFIG_RELATIVE = Path("config") / "thresholds.yaml"
+PACKAGED_THRESHOLDS = Path(__file__).resolve().parent / "data" / "thresholds.yaml"
 MAX_RUNS = 20
+
+
+def resolve_thresholds_path(start: Path | None = None) -> Path:
+    """Resolve the authoritative thresholds file independently of the cwd."""
+    override = os.getenv(THRESHOLDS_ENV)
+    if override:
+        return Path(override).expanduser().resolve()
+
+    starts = (
+        [Path(start).resolve()]
+        if start is not None
+        else [Path(__file__).resolve(), Path.cwd().resolve()]
+    )
+    for base in starts:
+        for directory in (base, *base.parents):
+            candidate = directory / CONFIG_RELATIVE
+            if candidate.is_file():
+                return candidate
+    return PACKAGED_THRESHOLDS
+
+
+THRESHOLDS_PATH = resolve_thresholds_path()
 
 
 @asynccontextmanager
@@ -36,8 +64,43 @@ class DiffResponse(BaseModel):
     decision: GateDecision
 
 
-def _as_run(record: RunRecord) -> EvalRun:
-    return EvalRun.model_validate(record.payload)
+class RunSubmission(EvalRun):
+    """An EvalRun plus the provenance needed to label the stored record.
+
+    Plain EvalRun bodies remain accepted: missing provenance is derived from
+    the declared modes. A run that claims to be measured while carrying a seed
+    or unmeasured baseline is always relabelled synthetic.
+    """
+
+    judge_mode: str = "http"
+    adapter_mode: str = "http"
+    synthetic: bool | None = None
+    measured: bool | None = None
+    seed: bool = False
+    baseline_measured: bool | None = None
+    baseline_seed: bool = False
+
+    @model_validator(mode="after")
+    def derive_provenance(self) -> RunSubmission:
+        if self.baseline_measured is None:
+            self.baseline_measured = not (self.seed or self.baseline_seed)
+        untrusted = (
+            self.judge_mode != "http"
+            or self.adapter_mode != "http"
+            or self.seed
+            or self.baseline_seed
+            or not self.baseline_measured
+        )
+        self.synthetic = bool(self.synthetic) or untrusted
+        if self.measured is None:
+            self.measured = not self.synthetic
+        else:
+            self.measured = bool(self.measured) and not self.synthetic
+        return self
+
+
+def _as_run(record: RunRecord) -> RunSubmission:
+    return RunSubmission.model_validate(record.payload)
 
 
 def _find_run(session: Session, run_id: str, role: str = "run") -> RunRecord:
@@ -54,7 +117,7 @@ def health() -> dict[str, bool]:
 
 @app.post("/runs", status_code=status.HTTP_201_CREATED)
 def create_run(
-    run: EvalRun, session: Session = Depends(get_session)
+    run: RunSubmission, session: Session = Depends(get_session)
 ) -> dict[str, str]:
     if session.get(RunRecord, run.id) is not None:
         raise HTTPException(status_code=409, detail=f"run id already exists: {run.id}")
@@ -77,7 +140,7 @@ def create_run(
 
 
 @app.get("/runs")
-def list_runs(session: Session = Depends(get_session)) -> list[EvalRun]:
+def list_runs(session: Session = Depends(get_session)) -> list[RunSubmission]:
     """Newest runs first, capped at 20 for the scorecard landing page."""
     records = session.scalars(
         select(RunRecord)
@@ -88,7 +151,7 @@ def list_runs(session: Session = Depends(get_session)) -> list[EvalRun]:
 
 
 @app.get("/runs/{run_id}")
-def get_run(run_id: str, session: Session = Depends(get_session)) -> EvalRun:
+def get_run(run_id: str, session: Session = Depends(get_session)) -> RunSubmission:
     return _as_run(_find_run(session, run_id))
 
 
@@ -114,4 +177,19 @@ def diff_run(
         ) from exc
 
     diff = compare_runs(base, candidate)
-    return DiffResponse(diff=diff, decision=decide_gate(diff, thresholds))
+    decision = decide_gate(diff, thresholds)
+    baseline_is_measured = (
+        base.measured is True
+        and base.seed is False
+        and base.baseline_measured is not False
+        and base.baseline_seed is False
+    )
+    if not baseline_is_measured:
+        decision = GateDecision(
+            passed=False,
+            reasons=[
+                *decision.reasons,
+                "baseline is not a measured run (seed or unprovenanced)",
+            ],
+        )
+    return DiffResponse(diff=diff, decision=decision)

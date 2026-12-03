@@ -2,14 +2,20 @@ name: EvalGate regression gate
 
 on:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
   actions: read
 
 jobs:
-  eval-gate:
-    name: Fail on RAG regression
+  produce-baseline:
+    name: Produce measured baseline artifact
+    # Only trusted main pushes and manual dispatches may create the baseline.
+    # A pull request must never produce the artifact it is later judged against.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -24,41 +30,97 @@ jobs:
 
       - name: Install dependencies
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip
           python -m pip install -e ".[test]"
 
-      - name: Resolve baseline (main artifact, else committed seed)
+      - name: Produce measured baseline with the real judge
+        env:
+          EVALGATE_JUDGE_API_KEY: ${{ secrets.EVALGATE_JUDGE_API_KEY }}
+          EVALGATE_JUDGE_MODEL: ${{ vars.EVALGATE_JUDGE_MODEL }}
+          EVALGATE_BASE_URL: ${{ vars.EVALGATE_BASE_URL }}
+        run: |
+          set -euo pipefail
+          # The key comes from the repository secret expression above. It is
+          # never printed, passed as an action input, or committed. The CLI's
+          # baseline command pins the HTTP judge and HTTP adapter: there is no
+          # synthetic judge mode to fall back to.
+          python -m cli.evalgate baseline \
+            --cases data/golden/v1.jsonl \
+            --out baseline.json \
+            --thresholds config/thresholds.yaml
+
+      - name: Upload measured baseline artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline.json
+          path: baseline.json
+          if-no-files-found: error
+
+  eval-gate:
+    name: Fail on RAG regression
+    if: github.event_name == 'pull_request'
+    # Fork PRs cannot read repository secrets, so EVALGATE_JUDGE_API_KEY is
+    # empty there and --judge http must fail closed. Expected behaviour:
+    # contributions cannot pass the judge-backed gate; no synthetic fallback.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+
+      - name: Resolve trusted baseline (main artifact only)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p reports
-          # Relocate the committed seed before downloading: a mismatched
-          # artifact must not silently leave the seed in place for test -s.
-          cp reports/baseline.json /tmp/baseline-seed.json
-          rm reports/baseline.json
+          # CI never uses the committed zero seed: remove any local copy so a
+          # missing or corrupt artifact cannot leave a stale file behind.
+          rm -f reports/baseline.json
           run_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/eval-gate.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty' || true)"
-          if [ -n "$run_id" ] && gh run download "$run_id" --name baseline.json --dir reports; then
-            # Verify the downloaded file explicitly: right name, valid EvalRun
-            # JSON, measured (not a seed) and the expected case version.
-            # A bad artifact fails closed instead of falling back to zero scores.
-            python - <<'PY'
+          if [ -z "$run_id" ]; then
+            echo "No measured baseline.json artifact from a successful main run; failing closed." >&2
+            exit 1
+          fi
+          if ! gh run download "$run_id" --name baseline.json --dir reports; then
+            echo "Could not download baseline.json artifact from main run ${run_id}; failing closed." >&2
+            exit 1
+          fi
+          python - <<'PY'
           import json
           from pathlib import Path
 
           from evalgate.core import EvalRun
 
           payload = json.loads(Path("reports/baseline.json").read_text())
-          run = EvalRun.model_validate(payload)
-          assert payload.get("measured") is True, "downloaded baseline is not measured"
-          assert not payload.get("seed", False), "downloaded baseline is a seed"
-          assert run.case_version == "v1", "unexpected baseline case version"
+          nested = payload.get("run") if isinstance(payload, dict) else None
+          run_payload = nested if isinstance(nested, dict) else payload
+          run = EvalRun.model_validate(run_payload)
+          checks = (
+              (payload.get("measured") is True, "baseline is not measured"),
+              (payload.get("synthetic") is False, "baseline is synthetic"),
+              (payload.get("seed") is False, "baseline is a seed"),
+              (payload.get("judge_mode") == "http", "baseline judge is not http"),
+              (payload.get("adapter_mode") == "http", "baseline adapter is not http"),
+              (run.case_version == "v1", "unexpected baseline case version"),
+          )
+          for ok, message in checks:
+              if not ok:
+                  raise SystemExit(f"invalid baseline.json artifact: {message}; failing closed")
           PY
-            echo "Using validated baseline.json artifact from main run ${run_id}"
-          else
-            cp /tmp/baseline-seed.json reports/baseline.json
-            echo "No baseline.json artifact on main; using committed seed (placeholder, not measured)"
-          fi
+          echo "Using validated measured baseline.json artifact from main run ${run_id}"
           test -s reports/baseline.json
 
       # action/action.yml invokes: python -m cli.evalgate run
@@ -66,9 +128,6 @@ jobs:
       #   --out report.json --thresholds config/thresholds.yaml
       #   --adapter http --judge http
       # --judge http is fixed inside action/action.yml; it is not overridable.
-      # Fork PRs cannot read repository secrets, so EVALGATE_JUDGE_API_KEY is
-      # empty there and --judge http must fail closed. Expected behaviour:
-      # contributions cannot pass the judge-backed gate; no fake fallback.
       - name: Run EvalGate gate
         uses: ./action
         env:
