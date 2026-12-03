@@ -1,0 +1,5 @@
+# Maximum allowed drop (candidate score - baseline score) per gate metric.
+# Any missing metric fails closed.
+retrieval_recall_at_5: 0.05
+faithfulness: 0.03
+answer_relevancy: 0.03
