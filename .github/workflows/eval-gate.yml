@@ -33,10 +33,28 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p reports
+          # Relocate the committed seed before downloading: a mismatched
+          # artifact must not silently leave the seed in place for test -s.
           cp reports/baseline.json /tmp/baseline-seed.json
+          rm reports/baseline.json
           run_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/eval-gate.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty' || true)"
           if [ -n "$run_id" ] && gh run download "$run_id" --name baseline.json --dir reports; then
-            echo "Using baseline.json artifact from main run ${run_id}"
+            # Verify the downloaded file explicitly: right name, valid EvalRun
+            # JSON, measured (not a seed) and the expected case version.
+            # A bad artifact fails closed instead of falling back to zero scores.
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          from evalgate.core import EvalRun
+
+          payload = json.loads(Path("reports/baseline.json").read_text())
+          run = EvalRun.model_validate(payload)
+          assert payload.get("measured") is True, "downloaded baseline is not measured"
+          assert not payload.get("seed", False), "downloaded baseline is a seed"
+          assert run.case_version == "v1", "unexpected baseline case version"
+          PY
+            echo "Using validated baseline.json artifact from main run ${run_id}"
           else
             cp /tmp/baseline-seed.json reports/baseline.json
             echo "No baseline.json artifact on main; using committed seed (placeholder, not measured)"
@@ -47,8 +65,12 @@ jobs:
       #   --cases data/golden/v1.jsonl --baseline reports/baseline.json
       #   --out report.json --thresholds config/thresholds.yaml
       #   --adapter http --judge http
+      # --judge http is fixed inside action/action.yml; it is not overridable.
+      # Fork PRs cannot read repository secrets, so EVALGATE_JUDGE_API_KEY is
+      # empty there and --judge http must fail closed. Expected behaviour:
+      # contributions cannot pass the judge-backed gate; no fake fallback.
       - name: Run EvalGate gate
-        uses: ./
+        uses: ./action
         env:
           EVALGATE_JUDGE_API_KEY: ${{ secrets.EVALGATE_JUDGE_API_KEY }}
         with:
@@ -57,7 +79,6 @@ jobs:
           out: report.json
           thresholds: config/thresholds.yaml
           base-url: ${{ vars.EVALGATE_BASE_URL }}
-          judge: http
 
       - name: Upload report artifact
         if: always()

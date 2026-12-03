@@ -18,10 +18,6 @@ inputs:
   base-url:
     description: Base URL of the RAG app (used with --adapter http).
     required: true
-  judge:
-    description: Judge backend; http is the only mode allowed in CI.
-    required: true
-    default: http
 
 runs:
   using: composite
@@ -35,6 +31,7 @@ runs:
 
     - name: Run the regression gate
       shell: bash
+      # The judge is fixed to http in CI; callers cannot inject a fake mode.
       # The judge key is supplied by the caller's environment (from GitHub
       # secrets); it is never an action input, an argument or a log line.
       env:
@@ -48,4 +45,4 @@ runs:
           --thresholds "${{ inputs.thresholds }}" \
           --adapter http \
           --base-url "${{ inputs.base-url }}" \
-          --judge "${{ inputs.judge }}"
+          --judge http
