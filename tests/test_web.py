@@ -188,11 +188,11 @@ console.log(JSON.stringify(chooseBaselineId(input.runs, input.id, input.supplied
 """ % json.dumps(str(out_dir / "baseline.js"))
     runs = [{"id": "new"}, {"id": "middle"}, {"id": "oldest"}]
     cases = [
-        (runs, "oldest", None, None),       # last listed run: no older baseline
-        (runs, "outside", None, None),      # beyond the 20-item cap: findIndex -1
-        (runs, "new", "new", None),         # explicitly self-referential baseline
-        (runs, "new", None, "middle"),      # normal case: preceding run
-        (runs, "outside", None, "explicit"),  # explicit baseline is honoured
+        (runs, "oldest", None),        # last listed run: no older baseline
+        (runs, "outside", None),       # beyond the 20-item cap: findIndex -1
+        (runs, "new", "new"),          # explicitly self-referential baseline
+        (runs, "new", None),           # normal case: preceding run
+        (runs, "outside", "explicit"),  # explicit baseline is honoured
     ]
     expected = [None, None, None, "middle", "explicit"]
     for case, want in zip(cases, expected):
