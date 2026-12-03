@@ -1,42 +1,27 @@
 # Posting plan — EvalGate
 
-Status: prepared, **not published**. No GitHub PR was opened and no public
-deployment was created during this task: both are side effects that require
-explicit user consent. The controller reviews `evalgate-impl` and merges after
-review. A branch pointer `proof/evalgate-demo` is pushed for stable review, but
-a branch is not a PR and does not trigger the pull-request workflow.
+Status: prepared. PR de preuve ouverte, aucune publication LinkedIn ni déploiement public.
 
-## Exact PR steps (to run only after consent)
+PR: https://github.com/rh0kzy/EvalGate/pull/1
+Branche: `proof/gate-blocked-demo`, commit `1809323` (dégradation délibérée du retrieval).
+Vérification réelle via `gh pr checks`: job `Fail on RAG regression` en échec après 2m28s.
 
-1. Confirm the proof commit is on the remote:
+## Résultat CI observé
 
-   ```bash
-   git fetch origin
-   git ls-remote --heads origin proof/evalgate-demo
-   ```
+Le log du run https://github.com/rh0kzy/EvalGate/actions/runs/47143307138/job/144384417461 se termine par:
 
-2. Open the PR from `proof/evalgate-demo` into `main` at
-   `https://github.com/rh0kzy/EvalGate/compare/main...proof/evalgate-demo`
-   (or with `gh pr create --repo rh0kzy/EvalGate --base main --head
-   proof/evalgate-demo --title "feat: EvalGate proof artifacts" --fill`).
-   Do not push to `main` directly.
+> No measured baseline.json artifact from a successful main run; failing closed.
 
-3. Wait for the `eval-gate` workflow on that PR. Expected honest outcome: the
-   job fails with
-   `retrieval_recall_at_5 regressed by 1.0000, exceeds allowed drop 0.0500`
-   if the degradation commit is included. If the secret or judge endpoint is
-   unavailable, it must fail closed instead of passing with a fake judge.
+C'est un échec fermé sur baseline absente, pas encore un blocage sur métrique. Le secret `EVALGATE_JUDGE_API_KEY` et les variables `EVALGATE_JUDGE_MODEL` / `EVALGATE_BASE_URL` ne sont pas configurés (vérifié avec `gh secret list` et `gh variable list`). Voir `docs/ci-secrets.md`.
 
-4. Copy the failing run URL from the PR checks (format:
-   `https://github.com/rh0kzy/EvalGate/actions/runs/<run-id>`) into the
-   " blocked PR receipt" line below. It is intentionally blank here: no PR
-   exists yet, so inventing a run URL would be false evidence.
+## Ce qu'il reste avant les posts publics
 
-   blocked PR receipt: _not yet created — no PR was opened_
+1. Configurer le secret et les variables sans jamais les coller dans un chat ou un fichier.
+2. Déclencher `workflow_dispatch` sur `main` pour produire l'artifact `baseline.json` mesuré.
+3. Rejouer la PR de preuve: elle doit alors bloquer avec `retrieval_recall_at_5 regressed by ..., exceeds allowed drop 0.0500`.
+4. Capturer le run bloqué, puis fermer la PR sans la merger.
 
-5. Close the PR without merging after the screenshot is captured; the gate is
-   meant to block it. Do not treat the local synthetic demo numbers as a
-   production measurement.
+blocked PR receipt: https://github.com/rh0kzy/EvalGate/actions/runs/47143307138/job/144384417461 (fail closed, pas encore blocage métrique)
 
 ## Live scorecard
 
