@@ -1,0 +1,115 @@
+"""EvalGate CLI: run the gate and emit a machine-readable report."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Literal
+
+import httpx
+import typer
+
+from evalgate.adapters import DeterministicStubAdapter, HttpRagAdapter, RagAdapter
+from evalgate.core import EvalRun, configure_judge_metrics, run_eval
+from evalgate.gate import (
+    DEFAULT_THRESHOLDS_PATH,
+    GATE_METRICS,
+    compare_runs,
+    decide_gate,
+    load_thresholds,
+)
+from evalgate.judge import FakeJudge, HttpJudge, Judge, JudgeUnavailable
+from evalgate.report import write_report
+from evalgate.schemas import CaseSet, load_cases
+
+JUDGE_API_KEY_ENV = "EVALGATE_JUDGE_API_KEY"
+ADAPTER_API_KEY_ENV = "EVALGATE_ADAPTER_API_KEY"
+
+app = typer.Typer(
+    name="evalgate",
+    help="RAG regression gate: versioned golden cases, explicit thresholds, fail-closed decisions.",
+)
+
+
+@app.callback()
+def main() -> None:
+    """EvalGate command line interface."""
+
+
+def _build_judge(mode: str) -> Judge:
+    """Build the selected judge; a missing config fails closed."""
+    if mode == "fake":
+        return FakeJudge(faithfulness=1.0, relevancy=1.0)
+    return HttpJudge(api_key=os.getenv(JUDGE_API_KEY_ENV))
+
+
+def _build_adapter(
+    adapter: str, cases: CaseSet, base_url: str | None
+) -> RagAdapter:
+    if adapter == "stub":
+        return DeterministicStubAdapter(cases)
+    if not base_url:
+        raise ValueError("--base-url is required with --adapter http")
+    return HttpRagAdapter(base_url, api_key=os.getenv(ADAPTER_API_KEY_ENV))
+
+
+@app.command("run")
+def run(
+    cases: Path = typer.Option(..., "--cases", help="Golden cases JSONL file."),
+    baseline: Path = typer.Option(..., "--baseline", help="Baseline EvalRun JSON file."),
+    out: Path = typer.Option(..., "--out", help="JSON report to write."),
+    adapter: Literal["stub", "http"] = typer.Option(
+        "http", "--adapter", help="RAG app source: http (real) or stub (offline demo)."
+    ),
+    base_url: str | None = typer.Option(
+        None, "--base-url", help="Base URL of the RAG app for --adapter http."
+    ),
+    judge: Literal["fake", "http"] | None = typer.Option(
+        None,
+        "--judge",
+        help="Judge backend: http (default for real runs) or fake (tests/demo only).",
+    ),
+    thresholds: Path = typer.Option(
+        DEFAULT_THRESHOLDS_PATH,
+        "--thresholds",
+        help="Thresholds YAML file (default: config/thresholds.yaml).",
+    ),
+) -> None:
+    """Evaluate the golden set and block on a regression or a broken input."""
+    judge_mode = judge or ("fake" if adapter == "stub" else "http")
+    if judge_mode == "fake" or adapter == "stub":
+        typer.echo(
+            "WARNING: fake judge / stub adapter mode is for local tests and demos "
+            "only; its scores are synthetic, not a real measurement.",
+            err=True,
+        )
+
+    try:
+        judge_instance = _build_judge(judge_mode)
+        configure_judge_metrics(judge_instance)
+        caseset = load_cases(cases)
+        if not baseline.is_file():
+            raise ValueError(f"baseline file not found: {baseline}")
+        baseline_run = EvalRun.model_validate_json(
+            baseline.read_text(encoding="utf-8")
+        )
+        thresholds_config = load_thresholds(thresholds)
+        adapter_instance = _build_adapter(adapter, caseset, base_url)
+        candidate = run_eval(caseset, adapter_instance, list(GATE_METRICS))
+        diff = compare_runs(baseline_run, candidate)
+        decision = decide_gate(diff, thresholds_config)
+        write_report(out, candidate, diff, decision, judge_mode=judge_mode)
+    except (OSError, ValueError, JudgeUnavailable, httpx.HTTPError) as exc:
+        typer.echo(f"configuration error: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+
+    if not decision.passed:
+        for reason in decision.reasons:
+            typer.echo(f"gate blocked: {reason}", err=True)
+        raise typer.Exit(code=1)
+
+    typer.echo(f"gate passed; report written to {out}")
+
+
+if __name__ == "__main__":
+    app()

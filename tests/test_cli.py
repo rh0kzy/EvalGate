@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -49,7 +51,9 @@ def regressed_baseline(tmp_path, baseline):
     run = EvalRun.model_validate_json(baseline.read_text(encoding="utf-8"))
     regressed = run.model_copy(
         update={
-            "metrics": {**run.metrics, "retrieval_recall_at_5": 0.8},
+            # Stub + fake judge produce 1.0; start above it so the delta is
+            # -0.06, beyond the 0.05 recall threshold.
+            "metrics": {**run.metrics, "retrieval_recall_at_5": 1.06},
         }
     )
     path = tmp_path / "regressed-baseline.json"
@@ -88,6 +92,25 @@ def test_cli_exits_2_on_missing_cases(tmp_path, baseline):
     assert result.exit_code == 2
 
 
+def test_python_m_entry_point_runs_the_gate(tmp_path, baseline):
+    out = tmp_path / "module-report.json"
+    process = subprocess.run(
+        [
+            sys.executable, "-m", "cli.evalgate", "run",
+            "--cases", str(GOLDEN),
+            "--baseline", str(baseline),
+            "--out", str(out),
+            "--thresholds", str(THRESHOLDS),
+            "--adapter", "stub",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert process.returncode == 0, process.stderr
+    assert json.loads(out.read_text(encoding="utf-8"))["decision"]["passed"] is True
+
+
 def test_report_records_local_clock_judge_mode_and_all_three_parts(tmp_path, baseline):
     result = _invoke(tmp_path, baseline, "--adapter", "stub")
     assert result.exit_code == 0
@@ -99,8 +122,7 @@ def test_report_records_local_clock_judge_mode_and_all_three_parts(tmp_path, bas
     assert report["decision"] == {"passed": True, "reasons": []}
     before = datetime.now().astimezone()
     stamp = datetime.fromisoformat(report["generated_at"])
-    after = datetime.now().astimezone()
-    assert before <= stamp <= after
+    assert abs((datetime.now().astimezone() - stamp).total_seconds()) < 5
     assert stamp.utcoffset() == before.utcoffset()
 
 
