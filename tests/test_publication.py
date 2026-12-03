@@ -15,13 +15,13 @@ GOLDEN = REPO_ROOT / "data" / "golden" / "v1.jsonl"
 
 
 def test_readme_links_resolve():
-    # Localhost links are intentionally excluded: the scorecard is served
-    # locally, and a local URL cannot be resolved from CI or from a reader's
-    # machine. Only external links are published as clickable URLs.
+    # Only public https links are publishable URLs. http://localhost and
+    # http://127.0.0.1 are local demo addresses, and placeholder hosts are
+    # not links a reader can resolve.
     urls = [
         url.rstrip(".,);")
         for url in re.findall(r"https?://\S+", README.read_text(encoding="utf-8"))
-        if "localhost" not in url
+        if url.startswith("https://")
     ]
     assert urls
     for url in urls:

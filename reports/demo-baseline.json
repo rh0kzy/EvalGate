@@ -1,0 +1,347 @@
+{
+  "synthetic": true,
+  "judge_mode": "fake",
+  "adapter_mode": "demo",
+  "measured": false,
+  "note": "Synthetic baseline copied from the demo before-run. Retrieval scores are real for the authored offline corpus; generation scores come from the fake judge and are NOT measured LLM answer quality.",
+  "id": "7f10056e-4864-40e9-b841-a18ec119b8b5",
+  "git_sha": "4c56f1c",
+  "case_version": "v1",
+  "metrics": {
+    "retrieval_recall_at_5": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0
+  },
+  "per_case": [
+    {
+      "case_id": "eg-001",
+      "question": "How many days are allowed to return an unopened Orbit kettle?",
+      "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+      "retrieved_chunk_ids": [
+        "doc-01",
+        "doc-09",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-002",
+      "question": "How often do you replace the filter in an Orbit purifier, in months?",
+      "answer": "Replace the Orbit purifier filter every six months.",
+      "retrieved_chunk_ids": [
+        "doc-02",
+        "doc-01",
+        "doc-03",
+        "doc-04",
+        "doc-05"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-003",
+      "question": "How many years does the Orbit toaster warranty last?",
+      "answer": "The Orbit toaster warranty lasts two years from purchase.",
+      "retrieved_chunk_ids": [
+        "doc-03",
+        "doc-19",
+        "doc-01",
+        "doc-02",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-004",
+      "question": "How many hours does the battery of an Orbit blender take to charge?",
+      "answer": "The Orbit blender battery takes three hours to charge fully.",
+      "retrieved_chunk_ids": [
+        "doc-04",
+        "doc-18",
+        "doc-22",
+        "doc-01",
+        "doc-02"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-005",
+      "question": "How do you calibrate the weight reading on an Orbit scale?",
+      "answer": "Calibrate the Orbit scale with a known weight before first use.",
+      "retrieved_chunk_ids": [
+        "doc-05",
+        "doc-01",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-006",
+      "question": "Can you rollback the firmware on an Orbit coffee machine?",
+      "answer": "Firmware rollback is available for the Orbit coffee machine through the service menu.",
+      "retrieved_chunk_ids": [
+        "doc-06",
+        "doc-01",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-007",
+      "question": "How should the steam wand of an Orbit espresso maker be cleaned daily?",
+      "answer": "Wipe and purge the steam wand daily after use.",
+      "retrieved_chunk_ids": [
+        "doc-07",
+        "doc-01",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-008",
+      "question": "What maximum temperature can the Orbit countertop oven reach in celsius?",
+      "answer": "The Orbit countertop oven reaches 230 celsius.",
+      "retrieved_chunk_ids": [
+        "doc-08",
+        "doc-01",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-009",
+      "question": "What is used to descale an Orbit kettle?",
+      "answer": "Descale an Orbit kettle with a vinegar solution every three months.",
+      "retrieved_chunk_ids": [
+        "doc-09",
+        "doc-01",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-010",
+      "question": "Where should you store an Orbit grinder?",
+      "answer": "Store the Orbit grinder in a dry cupboard away from direct sunlight.",
+      "retrieved_chunk_ids": [
+        "doc-10",
+        "doc-01",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-011",
+      "question": "What does error E4 mean on an Orbit air fryer?",
+      "answer": "Error E4 on an Orbit air fryer indicates a sensor fault.",
+      "retrieved_chunk_ids": [
+        "doc-11",
+        "doc-01",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-012",
+      "question": "How can you track shipping for an Orbit order?",
+      "answer": "Tracking for an Orbit order appears in the account order page.",
+      "retrieved_chunk_ids": [
+        "doc-12",
+        "doc-16",
+        "doc-01",
+        "doc-02",
+        "doc-03"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-013",
+      "question": "How should Orbit cardboard packaging be recycled?",
+      "answer": "Recycle Orbit cardboard packaging with paper and board.",
+      "retrieved_chunk_ids": [
+        "doc-13",
+        "doc-01",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-014",
+      "question": "What happens to Orbit device settings after a power outage?",
+      "answer": "Orbit device settings are kept after a power outage; restart the device manually.",
+      "retrieved_chunk_ids": [
+        "doc-14",
+        "doc-01",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-015",
+      "question": "How long must you hold the child lock on an Orbit cooktop for?",
+      "answer": "Hold the child lock button for three seconds on an Orbit cooktop.",
+      "retrieved_chunk_ids": [
+        "doc-15",
+        "doc-01",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-016",
+      "question": "Where can spare parts for Orbit appliances be ordered online?",
+      "answer": "Spare parts for Orbit appliances can be ordered online from the support catalogue.",
+      "retrieved_chunk_ids": [
+        "doc-16",
+        "doc-01",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-017",
+      "question": "What humidity range does the Orbit pantry sensor report in percent?",
+      "answer": "The Orbit pantry sensor reports humidity from 30 to 70 percent.",
+      "retrieved_chunk_ids": [
+        "doc-17",
+        "doc-11",
+        "doc-01",
+        "doc-02",
+        "doc-03"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-018",
+      "question": "What noise level in decibels is stated for the Orbit blender?",
+      "answer": "The Orbit blender is rated below 75 decibels.",
+      "retrieved_chunk_ids": [
+        "doc-18",
+        "doc-04",
+        "doc-01",
+        "doc-02",
+        "doc-03"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-019",
+      "question": "What proof is required for an Orbit warranty claim?",
+      "answer": "An Orbit warranty claim requires the original receipt.",
+      "retrieved_chunk_ids": [
+        "doc-19",
+        "doc-03",
+        "doc-01",
+        "doc-02",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-020",
+      "question": "How do you clear saved network credentials with a reset on an Orbit device?",
+      "answer": "A factory reset clears saved network credentials on an Orbit device.",
+      "retrieved_chunk_ids": [
+        "doc-20",
+        "doc-01",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-021",
+      "question": "What is the width in centimetres of the Orbit microwave?",
+      "answer": "The Orbit microwave is 51 centimetres wide.",
+      "retrieved_chunk_ids": [
+        "doc-21",
+        "doc-01",
+        "doc-02",
+        "doc-03",
+        "doc-04"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "case_id": "eg-022",
+      "question": "What are the phone support hours on weekdays for Orbit?",
+      "answer": "Orbit phone support is available 09:00 to 17:00 on weekdays.",
+      "retrieved_chunk_ids": [
+        "doc-22",
+        "doc-04",
+        "doc-01",
+        "doc-02",
+        "doc-03"
+      ],
+      "retrieval_recall_at_5": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    }
+  ]
+}

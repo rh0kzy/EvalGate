@@ -1,0 +1,364 @@
+{
+  "generated_at": "2026-12-03T16:14:15.039458+01:00",
+  "judge_mode": "fake",
+  "adapter_mode": "demo",
+  "synthetic": true,
+  "run": {
+    "id": "a8e1432e-9a80-492a-9658-4c71cdfe7083",
+    "git_sha": "4c56f1c",
+    "case_version": "v1",
+    "metrics": {
+      "retrieval_recall_at_5": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    "per_case": [
+      {
+        "case_id": "eg-001",
+        "question": "How many days are allowed to return an unopened Orbit kettle?",
+        "answer": "Descale an Orbit kettle with a vinegar solution every three months.",
+        "retrieved_chunk_ids": [
+          "doc-09",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-002",
+        "question": "How often do you replace the filter in an Orbit purifier, in months?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-03",
+          "doc-04",
+          "doc-05",
+          "doc-06"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-003",
+        "question": "How many years does the Orbit toaster warranty last?",
+        "answer": "An Orbit warranty claim requires the original receipt.",
+        "retrieved_chunk_ids": [
+          "doc-19",
+          "doc-01",
+          "doc-02",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-004",
+        "question": "How many hours does the battery of an Orbit blender take to charge?",
+        "answer": "The Orbit blender is rated below 75 decibels.",
+        "retrieved_chunk_ids": [
+          "doc-18",
+          "doc-22",
+          "doc-01",
+          "doc-02",
+          "doc-03"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-005",
+        "question": "How do you calibrate the weight reading on an Orbit scale?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-06"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-006",
+        "question": "Can you rollback the firmware on an Orbit coffee machine?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-007",
+        "question": "How should the steam wand of an Orbit espresso maker be cleaned daily?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-008",
+        "question": "What maximum temperature can the Orbit countertop oven reach in celsius?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-009",
+        "question": "What is used to descale an Orbit kettle?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-010",
+        "question": "Where should you store an Orbit grinder?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-011",
+        "question": "What does error E4 mean on an Orbit air fryer?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-012",
+        "question": "How can you track shipping for an Orbit order?",
+        "answer": "Spare parts for Orbit appliances can be ordered online from the support catalogue.",
+        "retrieved_chunk_ids": [
+          "doc-16",
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-013",
+        "question": "How should Orbit cardboard packaging be recycled?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-014",
+        "question": "What happens to Orbit device settings after a power outage?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-015",
+        "question": "How long must you hold the child lock on an Orbit cooktop for?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-016",
+        "question": "Where can spare parts for Orbit appliances be ordered online?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-017",
+        "question": "What humidity range does the Orbit pantry sensor report in percent?",
+        "answer": "Error E4 on an Orbit air fryer indicates a sensor fault.",
+        "retrieved_chunk_ids": [
+          "doc-11",
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-018",
+        "question": "What noise level in decibels is stated for the Orbit blender?",
+        "answer": "The Orbit blender battery takes three hours to charge fully.",
+        "retrieved_chunk_ids": [
+          "doc-04",
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-019",
+        "question": "What proof is required for an Orbit warranty claim?",
+        "answer": "The Orbit toaster warranty lasts two years from purchase.",
+        "retrieved_chunk_ids": [
+          "doc-03",
+          "doc-01",
+          "doc-02",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-020",
+        "question": "How do you clear saved network credentials with a reset on an Orbit device?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-021",
+        "question": "What is the width in centimetres of the Orbit microwave?",
+        "answer": "Unopened Orbit kettles may be returned within thirty days of delivery.",
+        "retrieved_chunk_ids": [
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-04",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      },
+      {
+        "case_id": "eg-022",
+        "question": "What are the phone support hours on weekdays for Orbit?",
+        "answer": "The Orbit blender battery takes three hours to charge fully.",
+        "retrieved_chunk_ids": [
+          "doc-04",
+          "doc-01",
+          "doc-02",
+          "doc-03",
+          "doc-05"
+        ],
+        "retrieval_recall_at_5": 0.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0
+      }
+    ]
+  },
+  "diff": {
+    "baseline_id": "7f10056e-4864-40e9-b841-a18ec119b8b5",
+    "candidate_id": "a8e1432e-9a80-492a-9658-4c71cdfe7083",
+    "deltas": {
+      "retrieval_recall_at_5": -1.0,
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.0
+    },
+    "reasons": []
+  },
+  "decision": {
+    "passed": false,
+    "reasons": [
+      "retrieval_recall_at_5 regressed by 1.0000, exceeds allowed drop 0.0500"
+    ]
+  }
+}
