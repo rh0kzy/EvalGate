@@ -178,6 +178,8 @@ def test_http_judge_caches_identical_prompts_and_clamps(monkeypatch):
     chunks = [RetrievedChunk("c1", "t", 1.0)]
     assert judge.score_faithfulness("Q?", "A", chunks) == 1.0
     assert judge.score_faithfulness("Q?", "A", chunks) == 1.0
+    assert len(calls) == 1
     assert judge.score_faithfulness("Q?", "A different", chunks) == 1.0
     assert len(calls) == 2
-    assert calls[0] == calls[1]
+    assert "Answer: A\n" in calls[0]["messages"][0]["content"]
+    assert "Answer: A different\n" in calls[1]["messages"][0]["content"]

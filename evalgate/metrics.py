@@ -1,6 +1,10 @@
-"""Pure, deterministic retrieval metrics. No I/O and no hidden state."""
+"""Retrieval metrics (pure) and judge-backed generation metrics (fail-closed)."""
 
 from __future__ import annotations
+
+from evalgate.adapters import RetrievedChunk
+from evalgate.judge import Judge, clamp_score
+from evalgate.schemas import GoldenCase
 
 
 def recall_at_k(expected: list[str], retrieved: list[str], k: int) -> float:
@@ -30,3 +34,18 @@ def mrr(expected: list[str], retrieved: list[str]) -> float:
         if chunk_id in relevant:
             return 1.0 / rank
     return 0.0
+
+
+def faithfulness(
+    case: GoldenCase, answer: str, chunks: list[RetrievedChunk], judge: Judge
+) -> float:
+    """Judge whether ``answer`` is supported by ``chunks``, clamped to [0, 1].
+
+    Judge failures propagate: an unavailable judge never yields a score.
+    """
+    return clamp_score(judge.score_faithfulness(case.question, answer, chunks))
+
+
+def answer_relevancy(case: GoldenCase, answer: str, judge: Judge) -> float:
+    """Judge whether ``answer`` addresses the case question, clamped to [0, 1]."""
+    return clamp_score(judge.score_relevancy(case.question, answer))

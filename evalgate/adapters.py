@@ -9,13 +9,34 @@ from pydantic import BaseModel
 
 from evalgate.schemas import CaseSet, GoldenCase
 
+_UNSET = object()
+
 
 class RetrievedChunk(BaseModel):
-    """One retrieved evidence chunk, normalized across RAG apps."""
+    """One retrieved evidence chunk, normalized across RAG apps.
+
+    Accepts positional (``id, text, score``) or keyword construction; both
+    forms go through Pydantic validation.
+    """
 
     id: str
     text: str
     score: float
+
+    def __init__(
+        self,
+        id: object = _UNSET,
+        text: object = _UNSET,
+        score: object = _UNSET,
+        **data: object,
+    ) -> None:
+        if id is not _UNSET:
+            data["id"] = id
+        if text is not _UNSET:
+            data["text"] = text
+        if score is not _UNSET:
+            data["score"] = score
+        super().__init__(**data)  # type: ignore[arg-type]
 
 
 class RagAdapter(Protocol):
