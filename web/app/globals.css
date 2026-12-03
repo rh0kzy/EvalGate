@@ -1,0 +1,268 @@
+:root {
+  color-scheme: light;
+  --ink: #14213d;
+  --muted: #52607a;
+  --line: #d8dfeb;
+  --pass: #0f7b46;
+  --pass-bg: #e8f7ee;
+  --fail: #b42318;
+  --fail-bg: #fdecea;
+  --surface: #ffffff;
+  --page: #f5f7fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: #1746a2;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #1746a2;
+  outline-offset: 2px;
+}
+
+.site-header {
+  background: var(--ink);
+  color: #fff;
+}
+
+.site-header__inner {
+  margin: 0 auto;
+  max-width: 1100px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem 1.25rem;
+}
+
+.brand {
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+
+.site-header__tagline {
+  color: #c7d3ee;
+  font-size: 0.9rem;
+}
+
+.page {
+  margin: 0 auto;
+  max-width: 1100px;
+  padding: 2rem 1.25rem 3rem;
+}
+
+h1 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+}
+
+.subtitle {
+  margin: 0 0 1.75rem;
+  color: var(--muted);
+}
+
+.notice {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--fail);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.run-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+
+.run-card {
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(20 33 61 / 6%);
+}
+
+.run-card__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.run-card__heading a {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border: 1px solid transparent;
+}
+
+.badge--pass {
+  color: var(--pass);
+  background: var(--pass-bg);
+  border-color: var(--pass);
+}
+
+.badge--fail {
+  color: var(--fail);
+  background: var(--fail-bg);
+  border-color: var(--fail);
+}
+
+.badge--unknown {
+  color: var(--muted);
+  background: #eef1f6;
+  border-color: var(--muted);
+}
+
+.run-card dl {
+  margin: 0.85rem 0 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.run-card dt {
+  color: var(--muted);
+}
+
+.run-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+
+.banner {
+  margin: 1.25rem 0;
+  padding: 1rem 1.15rem;
+  border-radius: 8px;
+  border: 1px solid;
+}
+
+.banner--pass {
+  color: var(--pass);
+  background: var(--pass-bg);
+  border-color: var(--pass);
+}
+
+.banner--fail {
+  color: var(--fail);
+  background: var(--fail-bg);
+  border-color: var(--fail);
+}
+
+.banner ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+caption {
+  padding: 0.8rem 1rem;
+  text-align: left;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+thead th {
+  background: #eef2f9;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+tbody tr.row--regressed {
+  background: var(--fail-bg);
+  color: var(--fail);
+}
+
+tbody tr.row--pass {
+  background: var(--pass-bg);
+  color: var(--pass);
+}
+
+tbody tr.row--missing {
+  background: #fff6e5;
+  color: #7a4b00;
+}
+
+.reasons {
+  margin-top: 1.25rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.reasons h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.reasons ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+}
