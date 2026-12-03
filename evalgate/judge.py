@@ -26,9 +26,10 @@ MODEL_ENV = "EVALGATE_JUDGE_MODEL"
 BASE_URL_ENV = "EVALGATE_JUDGE_BASE_URL"
 SEED_ENV = "EVALGATE_JUDGE_SEED"
 SESSION_ENV = "EVALGATE_JUDGE_SESSION_ID"
+TIMEOUT_ENV = "EVALGATE_JUDGE_TIMEOUT"
 DEFAULT_BASE_URL = "https://api.openai.com/v1/chat/completions"
 TEMPERATURE = 0
-TIMEOUT_SECONDS = 10.0
+DEFAULT_TIMEOUT_SECONDS = 30.0
 USER_AGENT = "evalgate/1.0"
 
 
@@ -36,6 +37,12 @@ def optional_seed() -> int | None:
     """Seed is opt-in: some gateways reject unknown sampling parameters."""
     raw = os.getenv(SEED_ENV, "").strip()
     return int(raw) if raw else None
+
+
+def timeout_seconds() -> float:
+    """Gateway latency varies; default 30s, override with EVALGATE_JUDGE_TIMEOUT."""
+    raw = os.getenv(TIMEOUT_ENV, "").strip()
+    return float(raw) if raw else DEFAULT_TIMEOUT_SECONDS
 
 _SCORE_INSTRUCTION = 'Score from 0.0 to 1.0. Reply with JSON only: {"score": <number>}.'
 
@@ -181,7 +188,7 @@ class HttpJudge:
                     "x-opencode-session": self.session_id,
                     "User-Agent": USER_AGENT,
                 },
-                timeout=TIMEOUT_SECONDS,
+                timeout=timeout_seconds(),
             )
             response.raise_for_status()
             data = response.json()

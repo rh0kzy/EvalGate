@@ -58,6 +58,8 @@ The judge sends `temperature=0`. `seed` is opt-in through `EVALGATE_JUDGE_SEED`:
 
 OpenCode Go also requires a stable `x-opencode-session` header and an identified user agent. Judges send `User-Agent: evalgate/1.0` and reuse one session id per judge instance; set `EVALGATE_JUDGE_SESSION_ID` if you want a fixed id across runs. Without that header the gateway returns `MissingSessionID` with HTTP 400. Source: https://opencode.ai/docs/console/go#where-can-i-use-it.
 
+The HTTP timeout is 30s by default (`EVALGATE_JUDGE_TIMEOUT` overrides it). A PR run once hit a 10s read timeout while the baseline run with the same setup succeeded, so the longer budget covers gateway latency spikes without relaxing fail-closed behavior.
+
 Current repository variables (verified with `gh variable list`): `EVALGATE_BASE_URL=https://evalgate-demo-rag.onrender.com`, `EVALGATE_JUDGE_BASE_URL=https://opencode.ai/inference/go/openai/v1/chat/completions`, `EVALGATE_JUDGE_MODEL=hy4-flash`. `EVALGATE_JUDGE_API_KEY` is configured as a repository secret. Both CI jobs warm up the Render free-tier service with a retrying `/health` call before evaluating, because a sleeping instance can exceed the adapter's 10s timeout.
 
 
