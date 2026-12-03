@@ -46,6 +46,14 @@ EVALGATE_JUDGE_API_KEY='...'   # your opencode-go key, from your own secret stor
 
 In GitHub, those become secret `EVALGATE_JUDGE_API_KEY` and variable `EVALGATE_JUDGE_MODEL`. `EVALGATE_JUDGE_BASE_URL` is read from the environment by the producer job, so add it as a repository variable too if you do not want to rely on the default. `EVALGATE_BASE_URL` stays the URL of the RAG app under test, not the LLM endpoint.
 
+## Where to get the opencode-go key
+
+OpenCode's Console changelog says: open the account menu in the top right corner, then **Account → Personal API keys → Add API key**. A personal key calls models as you and counts against your budget; the Keys tab creates `oc_sk_` workspace keys for Console/Zen, not the Go key. A Go subscription is needed for Go models. Sources: https://opencode.ai/console/changelog/personal-api-keys and https://github.com/anomalyco/opencode/issues/52227.
+
+Copy the key once at creation. Put it in the GitHub secret `EVALGATE_JUDGE_API_KEY`; never paste it into chat, a file, a commit or a PR body.
+
+Endpoint note: OpenCode says `/zen/go/v1` is still supported but recommends `/inference/go/openai/v1` for new OpenAI-compatible clients. Our configured `EVALGATE_JUDGE_BASE_URL` uses `https://opencode.ai/zen/go/v1/chat/completions`, which is the same endpoint this Hermes profile already uses successfully. If you prefer the canonical one, use `https://opencode.ai/inference/go/openai/v1/chat/completions`.
+
 Current repository variables (verified with `gh variable list`): `EVALGATE_BASE_URL=https://evalgate-demo-rag.onrender.com`, `EVALGATE_JUDGE_BASE_URL=https://opencode.ai/zen/go/v1/chat/completions`, `EVALGATE_JUDGE_MODEL=hy4-flash`. Only `EVALGATE_JUDGE_API_KEY` is still missing. Both CI jobs warm up the Render free-tier service with a retrying `/health` call before evaluating, because a sleeping instance can exceed the adapter's 10s timeout.
 
 The judge sends `temperature=0` and `seed=42`. If opencode-go rejects the `seed` parameter, the run fails closed with a configuration error; that is a code adaptation to make, not a reason to fake a score.
