@@ -1,27 +1,30 @@
 # Posting plan — EvalGate
 
-Status: prepared. PR de preuve ouverte, aucune publication LinkedIn ni déploiement public.
+Status: preuve complète obtenue. PR de preuve ouverte, aucune publication LinkedIn ni déploiement de scorecard.
 
 PR: https://github.com/rh0kzy/EvalGate/pull/1
-Branche: `proof/gate-blocked-demo`, commit `1809323` (dégradation délibérée du retrieval).
-Vérification réelle via `gh pr checks`: job `Fail on RAG regression` en échec après 2m28s.
+Branche: `proof/gate-blocked-demo` (dégradation délibérée du retrieval, puis rattrapage des corrections CI).
 
 ## Résultat CI observé
 
-Le log du run https://github.com/rh0kzy/EvalGate/actions/runs/47143307138/job/144384417461 se termine par:
+Run bloquant: https://github.com/rh0kzy/EvalGate/actions/runs/47204629212/job/144605289881
+Durée: 4m15s. Job `Fail on RAG regression` en **failure** avec `exit code 1`.
 
-> No measured baseline.json artifact from a successful main run; failing closed.
+Le log se termine par trois reasons réelles, mesurées avec le juge LLM opencode-go (`judge_mode=http`, `synthetic=false`, `measured=true`) :
 
-C'est un échec fermé sur baseline absente, pas encore un blocage sur métrique. Le secret `EVALGATE_JUDGE_API_KEY` et les variables `EVALGATE_JUDGE_MODEL` / `EVALGATE_BASE_URL` ne sont pas configurés (vérifié avec `gh secret list` et `gh variable list`). Voir `docs/ci-secrets.md`.
+> gate blocked: retrieval_recall_at_5 regressed by 1.0000, exceeds allowed drop 0.0500
+> gate blocked: faithfulness regressed by 0.7273, exceeds allowed drop 0.0300
+> gate blocked: answer_relevancy regressed by 0.9682, exceeds allowed drop 0.0300
+
+Rapport JSON téléchargé depuis l'artifact `report.json` du run : recall candidat 0.0, faithfulness 0.2727, answer relevancy 0.0. Baseline mesurée issue du run main https://github.com/rh0kzy/EvalGate/actions/runs/47204579580 : recall 1.0, faithfulness 1.0, answer relevancy 0.9614.
+
+blocked PR receipt: https://github.com/rh0kzy/EvalGate/actions/runs/47204629212/job/144605289881 (blocage métrique réel)
 
 ## Ce qu'il reste avant les posts publics
 
-1. Configurer le secret et les variables sans jamais les coller dans un chat ou un fichier.
-2. Déclencher `workflow_dispatch` sur `main` pour produire l'artifact `baseline.json` mesuré.
-3. Rejouer la PR de preuve: elle doit alors bloquer avec `retrieval_recall_at_5 regressed by ..., exceeds allowed drop 0.0500`.
-4. Capturer le run bloqué, puis fermer la PR sans la merger.
-
-blocked PR receipt: https://github.com/rh0kzy/EvalGate/actions/runs/47143307138/job/144384417461 (fail closed, pas encore blocage métrique)
+1. Décider si on ferme la PR sans la merger (elle sert de preuve) ou si on la garde ouverte.
+2. Déployer la scorecard publiquement si tu veux un lien public dans S3.
+3. Publier S1/S2/S3 avec les chiffres ci-dessus, en gardant le libellé « mesure réelle via juge opencode-go, sur corpus CC0 synthétique ».
 
 ## Live scorecard
 
