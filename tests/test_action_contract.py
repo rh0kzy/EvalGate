@@ -29,9 +29,22 @@ def _workflow() -> dict:
     return document
 
 
+def _steps() -> list[dict]:
+    return _workflow()["jobs"]["eval-gate"]["steps"]
+
+
 def _gate_step(steps: list[dict]) -> dict:
-    matches = [step for step in steps if step.get("uses") == "./"]
+    matches = [step for step in steps if step.get("uses") == "./action"]
     assert len(matches) == 1, "workflow must call the local composite action once"
+    return matches[0]
+
+
+def _resolve_step() -> dict:
+    matches = [
+        step for step in _steps()
+        if str(step.get("name", "")).startswith("Resolve baseline")
+    ]
+    assert len(matches) == 1, "workflow must have one baseline resolution step"
     return matches[0]
 
 
@@ -46,7 +59,8 @@ def test_action_invokes_cli_with_required_inputs_and_http_judge():
     action = _action()
     assert set(action["inputs"]) >= {"cases", "baseline", "out", "thresholds"}
     assert action["inputs"]["thresholds"]["default"] == "config/thresholds.yaml"
-    assert action["inputs"]["judge"]["default"] == "http"
+    # The judge must not be caller-overridable: http is the only CI mode.
+    assert "judge" not in action["inputs"]
 
     run_steps = [step for step in action["runs"]["steps"] if "run" in step]
     assert run_steps, "composite action must contain a run step"
@@ -61,15 +75,31 @@ def test_action_invokes_cli_with_required_inputs_and_http_judge():
     assert "inputs.baseline" in script
     assert "inputs.out" in script
     assert "inputs.thresholds" in script
-    assert "inputs.judge" in script
+    assert "inputs.judge" not in script, "judge cannot be injected by a caller"
+    assert "--judge http" in script
     assert "pip install" in script
+
+
+def test_gate_step_resolves_to_checkout_root_action_file():
+    """A local `uses:` must resolve to a directory containing action.yml."""
+    local_steps = [
+        step for step in _steps() if str(step.get("uses", "")).startswith("./")
+    ]
+    assert len(local_steps) == 1, "workflow must call one local action"
+    target = (ROOT / local_steps[0]["uses"]).resolve()
+    assert target.is_relative_to(ROOT), "local action path must stay in checkout"
+    assert target == (ROOT / "action").resolve(), (
+        f"local action {local_steps[0]['uses']!r} must resolve to action/"
+    )
+    assert (target / "action.yml").is_file(), (
+        f"{target / 'action.yml'} must exist in the checkout"
+    )
 
 
 def test_workflow_triggers_on_pull_request_and_pins_python_312():
     workflow = _workflow()
     assert "pull_request" in workflow["on"]
-    steps = workflow["jobs"]["eval-gate"]["steps"]
-    setup = [step for step in steps if str(step.get("uses", "")).startswith("actions/setup-python@")]
+    setup = [step for step in _steps() if str(step.get("uses", "")).startswith("actions/setup-python@")]
     assert setup, "workflow must set up Python explicitly"
     assert setup[0]["with"]["python-version"] == "3.12"
     assert "python3.12" in WORKFLOW.read_text(encoding="utf-8")
@@ -80,17 +110,39 @@ def test_workflow_wires_thresholds_judge_and_judge_secret():
     assert "--thresholds config/thresholds.yaml" in text
     assert "--judge http" in text
 
-    step = _gate_step(_workflow()["jobs"]["eval-gate"]["steps"])
+    step = _gate_step(_steps())
     assert step["with"]["thresholds"] == "config/thresholds.yaml"
-    assert step["with"]["judge"] == "http"
+    assert "judge" not in step["with"], "CI must not expose a judge override"
     assert step["env"]["EVALGATE_JUDGE_API_KEY"] == "${{ secrets.EVALGATE_JUDGE_API_KEY }}"
     assert "continue-on-error" not in step, "CLI failure must fail the job"
 
 
+def test_baseline_download_removes_seed_and_validates_artifact():
+    """A stale seed must never survive a mismatched or corrupt download."""
+    script = _resolve_step()["run"]
+    download_at = script.index("gh run download")
+    assert "cp reports/baseline.json /tmp/baseline-seed.json" in script[:download_at]
+    assert "rm reports/baseline.json" in script[:download_at], (
+        "relocate the seed before downloading so a mismatched artifact cannot pass test -s"
+    )
+    after_download = script[download_at:]
+    assert "EvalRun.model_validate" in after_download, (
+        "downloaded JSON must be validated explicitly"
+    )
+    assert "measured" in after_download, "downloaded baseline must be measured"
+    assert "seed" in after_download, "downloaded baseline must not be a seed"
+    assert "test -s reports/baseline.json" in after_download
+
+
+def test_fork_pr_secret_limitation_is_documented():
+    text = WORKFLOW.read_text(encoding="utf-8").lower()
+    assert "fork" in text, "fork PRs cannot read the judge secret"
+    assert "fail closed" in text, "expected fork-PR behaviour must be documented"
+
+
 def test_workflow_uploads_report_artifact_and_resolves_baseline():
-    steps = _workflow()["jobs"]["eval-gate"]["steps"]
     uploads = [
-        step for step in steps if str(step.get("uses", "")).startswith("actions/upload-artifact@")
+        step for step in _steps() if str(step.get("uses", "")).startswith("actions/upload-artifact@")
     ]
     assert any(step["with"].get("name") == "report.json" for step in uploads)
     assert any(step["with"].get("path") == "report.json" for step in uploads)
