@@ -18,18 +18,15 @@ def recall_at_k(expected: list[str], retrieved: list[str], k: int) -> float:
 
 
 def mrr(expected: list[str], retrieved: list[str]) -> float:
-    """Reciprocal rank of the highest-priority expected chunk that was retrieved.
+    """Reciprocal rank of the first relevant chunk in the retrieved list.
 
-    Expected ids are ordered by importance: the first id from ``expected`` that
-    appears in ``retrieved`` determines the score (1/rank, rank is 1-based).
-    Duplicate retrieved ids use their first occurrence. Returns 0.0 when no
-    expected chunk was retrieved.
+    Standard information-retrieval MRR: any id in ``expected`` is relevant, and
+    the score is 1/rank (rank is 1-based) of the earliest relevant result.
+    Duplicate retrieved ids are irrelevant because scoring stops at the first
+    match. Returns 0.0 when no expected chunk was retrieved.
     """
-    ranks: dict[str, int] = {}
+    relevant = set(expected)
     for rank, chunk_id in enumerate(retrieved, start=1):
-        ranks.setdefault(chunk_id, rank)
-
-    for chunk_id in expected:
-        if chunk_id in ranks:
-            return 1.0 / ranks[chunk_id]
+        if chunk_id in relevant:
+            return 1.0 / rank
     return 0.0
