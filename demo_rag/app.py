@@ -39,7 +39,9 @@ def _corpus() -> dict:
 
 
 def _is_degraded() -> bool:
-    return os.getenv(DEGRADED_ENV, "").strip().casefold() in {"1", "true", "yes"}
+    # Deliberate proof-branch defect: retrieval loses its best chunk by default.
+    # On main the default is opt-in via the environment variable.
+    return os.getenv(DEGRADED_ENV, "1").strip().casefold() in {"1", "true", "yes"}
 
 
 def _ranked(question: str) -> list[dict]:
