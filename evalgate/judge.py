@@ -15,6 +15,7 @@ import hashlib
 import json
 import math
 import os
+import uuid
 from typing import Any, Protocol
 
 import httpx
@@ -24,9 +25,11 @@ from evalgate.adapters import RetrievedChunk
 MODEL_ENV = "EVALGATE_JUDGE_MODEL"
 BASE_URL_ENV = "EVALGATE_JUDGE_BASE_URL"
 SEED_ENV = "EVALGATE_JUDGE_SEED"
+SESSION_ENV = "EVALGATE_JUDGE_SESSION_ID"
 DEFAULT_BASE_URL = "https://api.openai.com/v1/chat/completions"
 TEMPERATURE = 0
 TIMEOUT_SECONDS = 10.0
+USER_AGENT = "evalgate/1.0"
 
 
 def optional_seed() -> int | None:
@@ -133,6 +136,7 @@ class HttpJudge:
         model: str | None = None,
         api_key: str | None = None,
         base_url: str | None = None,
+        session_id: str | None = None,
     ) -> None:
         resolved_model = model or os.getenv(MODEL_ENV)
         if not resolved_model:
@@ -142,6 +146,11 @@ class HttpJudge:
         self.model = resolved_model
         self.base_url = base_url or os.getenv(BASE_URL_ENV, DEFAULT_BASE_URL)
         self._api_key = api_key
+        self.session_id = (
+            session_id
+            or os.getenv(SESSION_ENV, "").strip()
+            or f"evalgate-{uuid.uuid4().hex}"
+        )
         self._cache: dict[str, float] = {}
 
     def _cache_key(self, prompt: str) -> str:
@@ -167,7 +176,11 @@ class HttpJudge:
             response = httpx.post(
                 self.base_url,
                 json=payload,
-                headers={"Authorization": f"Bearer {self._api_key}"},
+                headers={
+                    "Authorization": f"Bearer {self._api_key}",
+                    "x-opencode-session": self.session_id,
+                    "User-Agent": USER_AGENT,
+                },
                 timeout=TIMEOUT_SECONDS,
             )
             response.raise_for_status()
