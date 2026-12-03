@@ -9,7 +9,7 @@ def test_recall_at_k_counts_relevant_in_top_k():
 
 
 def test_mrr_uses_first_relevant_rank():
-    assert round(mrr(["c1", "c3"], ["c2", "c3", "c1"]), 3) == 0.333
+    assert round(mrr(["c1", "c3"], ["c2", "c3", "c1"]), 3) == 0.5
 
 
 def test_recall_at_k_with_short_retrieval():
