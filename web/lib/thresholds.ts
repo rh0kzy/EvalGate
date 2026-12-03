@@ -2,8 +2,12 @@
  * Server-only reader for the repository's config/thresholds.yaml.
  * The API does not expose thresholds, so the UI reads the same authoritative
  * file the gate uses instead of inventing numbers in the browser bundle.
+ * Resolution is independent of the directory Next was launched from: an
+ * explicit EVALGATE_THRESHOLDS_PATH wins, otherwise the file is found by
+ * walking up from this module and from the current working directory.
  */
 
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -16,12 +20,31 @@ export const GATE_METRICS = [
 export type GateMetric = (typeof GATE_METRICS)[number];
 export type Thresholds = Record<GateMetric, number>;
 
-export const THRESHOLDS_PATH = path.join(
-  process.cwd(),
-  "..",
-  "config",
-  "thresholds.yaml",
-);
+const CONFIG_RELATIVE = path.join("config", "thresholds.yaml");
+
+function findUpwards(start: string): string | null {
+  let directory = path.resolve(start);
+  for (;;) {
+    const candidate = path.join(directory, CONFIG_RELATIVE);
+    if (existsSync(candidate)) return candidate;
+    const parent = path.dirname(directory);
+    if (parent === directory) return null;
+    directory = parent;
+  }
+}
+
+export function resolveThresholdsPath(): string {
+  const override = process.env.EVALGATE_THRESHOLDS_PATH;
+  if (override) return path.resolve(override);
+
+  return (
+    findUpwards(__dirname) ??
+    findUpwards(process.cwd()) ??
+    path.join(process.cwd(), CONFIG_RELATIVE)
+  );
+}
+
+export const THRESHOLDS_PATH = resolveThresholdsPath();
 
 export async function loadThresholds(): Promise<Thresholds> {
   const contents = await readFile(THRESHOLDS_PATH, "utf8");

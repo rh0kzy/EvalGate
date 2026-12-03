@@ -1,5 +1,6 @@
 import type { GateDecision, RunDiff } from "../lib/api";
 import { GATE_METRICS, type Thresholds } from "../lib/thresholds";
+import { classifyMetric } from "../lib/verdict";
 
 interface MetricDiffTableProps {
   diff: RunDiff;
@@ -27,17 +28,23 @@ export default function MetricDiffTable({
     const delta = diff.deltas[metric];
     const baseline = baselineMetrics[metric];
     const candidate = candidateMetrics[metric];
-    const regressed = typeof delta === "number" && delta < -threshold;
-    const missing =
-      typeof delta !== "number" ||
-      typeof baseline !== "number" ||
-      typeof candidate !== "number";
-    const verdict = missing ? "MISSING" : regressed ? "REGRESSION" : "PASS";
-    const rowClass = missing
-      ? "row--missing"
-      : regressed
+    // The decision payload is authoritative; the tolerance check only guards
+    // against float noise and against a payload that contradicts the gate.
+    const verdict = classifyMetric({
+      metric,
+      delta,
+      threshold,
+      baselineValue: baseline,
+      candidateValue: candidate,
+      reasons: decision.reasons,
+      decisionPassed: decision.passed,
+    });
+    const rowClass =
+      verdict === "REGRESSION"
         ? "row--regressed"
-        : "row--pass";
+        : verdict === "PASS"
+          ? "row--pass"
+          : "row--missing";
     return {
       metric,
       baseline,

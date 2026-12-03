@@ -1,4 +1,5 @@
 import ScoreCard, { type ScoreCardRun } from "../components/ScoreCard";
+import { chooseBaselineId } from "../lib/baseline";
 import { getDiff, listRuns, type EvalRun } from "../lib/api";
 
 export const dynamic = "force-dynamic";
@@ -17,31 +18,27 @@ export default async function HomePage() {
   }
 
   // GET /runs is newest-first. Each run is compared with the next (older) run,
-  // so every badge comes from a real GET /runs/{id}/diff response.
+  // so every badge comes from a real GET /runs/{id}/diff response. A run with
+  // no known older baseline is reported as such, never diffed against itself.
   const cards = await Promise.all(
     runs.map(async (run, index): Promise<ScoreCardRun> => {
-      const previous = runs[index + 1];
-      const baselineId = previous?.id ?? run.id;
-      const href = `/runs/${encodeURIComponent(run.id)}${
-        previous ? `?baseline=${encodeURIComponent(baselineId)}` : ""
-      }`;
+      const baselineId = chooseBaselineId(runs, run.id);
+      const card = {
+        id: run.id,
+        git_sha: run.git_sha,
+        baselineId,
+        href: `/runs/${encodeURIComponent(run.id)}${
+          baselineId ? `?baseline=${encodeURIComponent(baselineId)}` : ""
+        }`,
+      };
+      if (!baselineId) {
+        return { ...card, status: "NO BASELINE" };
+      }
       try {
         const { decision } = await getDiff(run.id, baselineId);
-        return {
-          id: run.id,
-          git_sha: run.git_sha,
-          status: decision.passed ? "PASS" : "FAIL",
-          baselineId: previous ? baselineId : null,
-          href,
-        };
+        return { ...card, status: decision.passed ? "PASS" : "FAIL" };
       } catch {
-        return {
-          id: run.id,
-          git_sha: run.git_sha,
-          status: "UNKNOWN",
-          baselineId: previous ? baselineId : null,
-          href,
-        };
+        return { ...card, status: "UNKNOWN" };
       }
     }),
   );

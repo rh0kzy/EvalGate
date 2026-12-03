@@ -137,10 +137,15 @@ h1 {
   border-color: var(--fail);
 }
 
-.badge--unknown {
+.badge--unknown,
+.badge--no-baseline {
   color: var(--muted);
   background: #eef1f6;
   border-color: var(--muted);
+}
+
+.badge--no-baseline {
+  border-style: dashed;
 }
 
 .run-card dl {

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import MetricDiffTable from "../../../components/MetricDiffTable";
 import { getDiff, getRun, listRuns } from "../../../lib/api";
-// Thresholds are read from ../../config/thresholds.yaml, the same file the
+import { chooseBaselineId } from "../../../lib/baseline";
+// Thresholds are read from config/thresholds.yaml, the same file the
 // gate uses; the UI never invents scores, deltas or allowed drops.
 import { loadThresholds } from "../../../lib/thresholds";
 
@@ -16,12 +17,32 @@ export default async function RunPage({ params, searchParams }: RunPageProps) {
   const { id } = await params;
   const { baseline: requested } = await searchParams;
   const suppliedBaseline = Array.isArray(requested) ? requested[0] : requested;
+  const shell = (
+    <>
+      <Link className="back-link" href="/">
+        ← All runs
+      </Link>
+      <h1>Run {id}</h1>
+    </>
+  );
 
   try {
     const runs = await listRuns();
-    // GET /runs is newest-first; fall back to the preceding run as baseline.
-    const index = runs.findIndex((run) => run.id === id);
-    const baselineId = suppliedBaseline || runs[index + 1]?.id || id;
+    // GET /runs is newest-first and capped at 20. Never fall back to the
+    // candidate itself or to runs[0] when the real baseline is unknown.
+    const baselineId = chooseBaselineId(runs, id, suppliedBaseline);
+    if (!baselineId) {
+      return (
+        <>
+          {shell}
+          <p className="notice" role="status">
+            No baseline available for this run. A verdict needs a distinct
+            baseline; none was supplied and no older run was found in the API
+            listing.
+          </p>
+        </>
+      );
+    }
 
     const [candidate, baseline, diffResponse, thresholds] = await Promise.all([
       getRun(id),
@@ -33,10 +54,7 @@ export default async function RunPage({ params, searchParams }: RunPageProps) {
 
     return (
       <>
-        <Link className="back-link" href="/">
-          ← All runs
-        </Link>
-        <h1>Run {id}</h1>
+        {shell}
         <p className="subtitle">
           Candidate git sha <code>{candidate.git_sha}</code> · baseline{" "}
           <code>{baseline.git_sha}</code>
@@ -68,10 +86,7 @@ export default async function RunPage({ params, searchParams }: RunPageProps) {
     const message = error instanceof Error ? error.message : "unknown error";
     return (
       <>
-        <Link className="back-link" href="/">
-          ← All runs
-        </Link>
-        <h1>Run {id}</h1>
+        {shell}
         <p className="notice" role="alert">
           Could not render this scorecard from the API: {message}
         </p>
