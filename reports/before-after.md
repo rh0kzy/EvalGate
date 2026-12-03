@@ -16,7 +16,7 @@ Both reports are machine-readably labelled:
 | `case_version` / cases | `v1` / 22 authored CC0 cases |
 | candidate `git_sha` | `4c56f1c` |
 
-## Measured table
+## Run values (synthetic)
 
 Values are copied from `reports/demo-before.json` and
 `reports/demo-after.json` (`run.metrics`, `diff.deltas`, `decision`). Allowed

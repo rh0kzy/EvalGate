@@ -131,7 +131,7 @@ Open a report JSON (for example `reports/demo-after.json`):
 - In the scorecard, red rows are deltas below `-threshold`, green rows are
   within it, and a red banner lists the same gate reasons.
 
-Measured example from the demo receipts: recall delta `-1.0000` against an
+Example from the demo receipts: recall delta `-1.0000` against an
 allowed drop of `0.0500` produced
 `retrieval_recall_at_5 regressed by 1.0000, exceeds allowed drop 0.0500` and
 `decision.passed: false`.
