@@ -34,6 +34,13 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[test]"
 
+      - name: Warm up demo RAG
+        env:
+          EVALGATE_BASE_URL: ${{ vars.EVALGATE_BASE_URL }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors "$EVALGATE_BASE_URL/health"
+
       - name: Produce measured baseline with the real judge
         env:
           EVALGATE_JUDGE_API_KEY: ${{ secrets.EVALGATE_JUDGE_API_KEY }}
@@ -123,6 +130,13 @@ jobs:
           PY
           echo "Using validated measured baseline.json artifact from main run ${run_id}"
           test -s reports/baseline.json
+
+      - name: Warm up demo RAG
+        env:
+          EVALGATE_BASE_URL: ${{ vars.EVALGATE_BASE_URL }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors "$EVALGATE_BASE_URL/health"
 
       # action/action.yml invokes: python -m cli.evalgate run
       #   --cases data/golden/v1.jsonl --baseline reports/baseline.json

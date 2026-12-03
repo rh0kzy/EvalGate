@@ -46,6 +46,8 @@ EVALGATE_JUDGE_API_KEY='...'   # your opencode-go key, from your own secret stor
 
 In GitHub, those become secret `EVALGATE_JUDGE_API_KEY` and variable `EVALGATE_JUDGE_MODEL`. `EVALGATE_JUDGE_BASE_URL` is read from the environment by the producer job, so add it as a repository variable too if you do not want to rely on the default. `EVALGATE_BASE_URL` stays the URL of the RAG app under test, not the LLM endpoint.
 
+Current repository variables (verified with `gh variable list`): `EVALGATE_BASE_URL=https://evalgate-demo-rag.onrender.com`, `EVALGATE_JUDGE_BASE_URL=https://opencode.ai/zen/go/v1/chat/completions`, `EVALGATE_JUDGE_MODEL=hy4-flash`. Only `EVALGATE_JUDGE_API_KEY` is still missing. Both CI jobs warm up the Render free-tier service with a retrying `/health` call before evaluating, because a sleeping instance can exceed the adapter's 10s timeout.
+
 The judge sends `temperature=0` and `seed=42`. If opencode-go rejects the `seed` parameter, the run fails closed with a configuration error; that is a code adaptation to make, not a reason to fake a score.
 
 ## What happens next

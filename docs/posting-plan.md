@@ -45,8 +45,9 @@ Local receipt (real, verified during this task):
 returned HTTP 200 and rendered `BLOCKED`, `retrieval_recall_at_5`, `1.0000`.
 It is local only and stops resolving when the dev servers stop.
 
-Public live scorecard URL: _not published — deployment requires explicit
-consent_. Once deployed, replace this line with the verified URL and re-run
+Public RAG under test: https://evalgate-demo-rag.onrender.com (Render free tier, Frankfurt, auto-deploy from `main`; `/health`, `/retrieve` and `/generate` verified HTTP 200). CI warms it up before evaluating because a sleeping free instance can exceed the 10s adapter timeout.
+
+Public scorecard URL: _not published — deployment requires explicit consent_. Once deployed, replace this line with the verified URL and re-run
 `pytest tests/test_publication.py` so the README link check covers it.
 
 Public repo: `https://github.com/rh0kzy/EvalGate`
