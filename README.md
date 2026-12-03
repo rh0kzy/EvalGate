@@ -155,14 +155,28 @@ The default is `--judge http`. Set `EVALGATE_JUDGE_MODEL` and
 `EVALGATE_JUDGE_API_KEY` in your environment (names only are listed in
 `.env.example`; never commit values), then omit `--judge fake`:
 
+First produce a **measured** baseline with the same real judge and real RAG
+app you will use for candidate runs. Never use `reports/baseline.json` here:
+it is a zero seed and the CLI refuses a measured pass against it.
+
 ```bash
 export EVALGATE_JUDGE_MODEL='your-pinned-model'
 export EVALGATE_JUDGE_API_KEY='...'   # supply from your own secret store
+export EVALGATE_BASE_URL='http://your-rag-app:8000'
+
+.venv/bin/python -m cli.evalgate baseline \
+  --cases data/golden/v1.jsonl --out baseline.json \
+  --thresholds config/thresholds.yaml
+
 .venv/bin/python -m cli.evalgate run \
-  --cases data/golden/v1.jsonl --baseline reports/baseline.json \
+  --cases data/golden/v1.jsonl --baseline baseline.json \
   --out report.json --thresholds config/thresholds.yaml \
-  --adapter http --base-url 'http://your-rag-app:8000'
+  --adapter http --base-url "$EVALGATE_BASE_URL"
 ```
+
+`baseline` has no fake or stub option; the resulting `baseline.json` is marked
+`measured: true`, `synthetic: false`, `seed: false`. See
+`docs/ci-secrets.md` for the GitHub secret and variable setup used by CI.
 
 For an OpenAI-compatible endpoint, `EVALGATE_JUDGE_BASE_URL` can override the
 default endpoint. Missing key/model, HTTP errors or malformed scores make the
