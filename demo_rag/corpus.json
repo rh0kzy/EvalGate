@@ -1,0 +1,161 @@
+{
+  "title": "Authorized demo corpus for EvalGate",
+  "synthetic": true,
+  "rights": "All corpus text was originally authored for this repository and dedicated to the public domain under CC0-1.0. No third-party or vendor text is included.",
+  "documents": [
+    {
+      "id": "doc-01",
+      "title": "Returns of unopened kettles",
+      "keywords": ["return", "unopened", "kettle", "days"],
+      "question": "How many days are allowed to return an unopened Orbit kettle?",
+      "answer": "Unopened Orbit kettles may be returned within thirty days of delivery."
+    },
+    {
+      "id": "doc-02",
+      "title": "Purifier filter schedule",
+      "keywords": ["replace", "filter", "months", "purifier"],
+      "question": "How often do you replace the filter in an Orbit purifier, in months?",
+      "answer": "Replace the Orbit purifier filter every six months."
+    },
+    {
+      "id": "doc-03",
+      "title": "Toaster warranty duration",
+      "keywords": ["warranty", "toaster", "years"],
+      "question": "How many years does the Orbit toaster warranty last?",
+      "answer": "The Orbit toaster warranty lasts two years from purchase."
+    },
+    {
+      "id": "doc-04",
+      "title": "Blender battery charging",
+      "keywords": ["battery", "blender", "charge", "hours"],
+      "question": "How many hours does the battery of an Orbit blender take to charge?",
+      "answer": "The Orbit blender battery takes three hours to charge fully."
+    },
+    {
+      "id": "doc-05",
+      "title": "Scale calibration",
+      "keywords": ["calibrate", "scale", "weight"],
+      "question": "How do you calibrate the weight reading on an Orbit scale?",
+      "answer": "Calibrate the Orbit scale with a known weight before first use."
+    },
+    {
+      "id": "doc-06",
+      "title": "Coffee machine firmware rollback",
+      "keywords": ["firmware", "rollback", "coffee", "machine"],
+      "question": "Can you rollback the firmware on an Orbit coffee machine?",
+      "answer": "Firmware rollback is available for the Orbit coffee machine through the service menu."
+    },
+    {
+      "id": "doc-07",
+      "title": "Espresso steam wand cleaning",
+      "keywords": ["clean", "steam", "wand", "daily"],
+      "question": "How should the steam wand of an Orbit espresso maker be cleaned daily?",
+      "answer": "Wipe and purge the steam wand daily after use."
+    },
+    {
+      "id": "doc-08",
+      "title": "Countertop oven temperature",
+      "keywords": ["temperature", "oven", "celsius"],
+      "question": "What maximum temperature can the Orbit countertop oven reach in celsius?",
+      "answer": "The Orbit countertop oven reaches 230 celsius."
+    },
+    {
+      "id": "doc-09",
+      "title": "Kettle descaling",
+      "keywords": ["descale", "kettle", "vinegar"],
+      "question": "What is used to descale an Orbit kettle?",
+      "answer": "Descale an Orbit kettle with a vinegar solution every three months."
+    },
+    {
+      "id": "doc-10",
+      "title": "Grinder storage",
+      "keywords": ["store", "grinder", "dry"],
+      "question": "Where should you store an Orbit grinder?",
+      "answer": "Store the Orbit grinder in a dry cupboard away from direct sunlight."
+    },
+    {
+      "id": "doc-11",
+      "title": "Air fryer sensor error",
+      "keywords": ["error", "e4", "sensor"],
+      "question": "What does error E4 mean on an Orbit air fryer?",
+      "answer": "Error E4 on an Orbit air fryer indicates a sensor fault."
+    },
+    {
+      "id": "doc-12",
+      "title": "Order shipping tracking",
+      "keywords": ["shipping", "track", "order"],
+      "question": "How can you track shipping for an Orbit order?",
+      "answer": "Tracking for an Orbit order appears in the account order page."
+    },
+    {
+      "id": "doc-13",
+      "title": "Cardboard packaging recycling",
+      "keywords": ["recycle", "packaging", "cardboard"],
+      "question": "How should Orbit cardboard packaging be recycled?",
+      "answer": "Recycle Orbit cardboard packaging with paper and board."
+    },
+    {
+      "id": "doc-14",
+      "title": "Settings after a power outage",
+      "keywords": ["power", "outage", "restart", "settings"],
+      "question": "What happens to Orbit device settings after a power outage?",
+      "answer": "Orbit device settings are kept after a power outage; restart the device manually."
+    },
+    {
+      "id": "doc-15",
+      "title": "Cooktop child lock",
+      "keywords": ["child", "lock", "hold", "seconds"],
+      "question": "How long must you hold the child lock on an Orbit cooktop for?",
+      "answer": "Hold the child lock button for three seconds on an Orbit cooktop."
+    },
+    {
+      "id": "doc-16",
+      "title": "Spare parts catalogue",
+      "keywords": ["spare", "parts", "order", "online"],
+      "question": "Where can spare parts for Orbit appliances be ordered online?",
+      "answer": "Spare parts for Orbit appliances can be ordered online from the support catalogue."
+    },
+    {
+      "id": "doc-17",
+      "title": "Pantry sensor humidity range",
+      "keywords": ["humidity", "sensor", "range", "percent"],
+      "question": "What humidity range does the Orbit pantry sensor report in percent?",
+      "answer": "The Orbit pantry sensor reports humidity from 30 to 70 percent."
+    },
+    {
+      "id": "doc-18",
+      "title": "Blender noise rating",
+      "keywords": ["noise", "level", "decibels", "blender"],
+      "question": "What noise level in decibels is stated for the Orbit blender?",
+      "answer": "The Orbit blender is rated below 75 decibels."
+    },
+    {
+      "id": "doc-19",
+      "title": "Warranty claim receipt",
+      "keywords": ["receipt", "warranty", "claim"],
+      "question": "What proof is required for an Orbit warranty claim?",
+      "answer": "An Orbit warranty claim requires the original receipt."
+    },
+    {
+      "id": "doc-20",
+      "title": "Factory reset and network credentials",
+      "keywords": ["reset", "network", "credentials"],
+      "question": "How do you clear saved network credentials with a reset on an Orbit device?",
+      "answer": "A factory reset clears saved network credentials on an Orbit device."
+    },
+    {
+      "id": "doc-21",
+      "title": "Microwave dimensions",
+      "keywords": ["dimensions", "width", "centimetres", "microwave"],
+      "question": "What is the width in centimetres of the Orbit microwave?",
+      "answer": "The Orbit microwave is 51 centimetres wide."
+    },
+    {
+      "id": "doc-22",
+      "title": "Weekday support hours",
+      "keywords": ["support", "hours", "weekdays"],
+      "question": "What are the phone support hours on weekdays for Orbit?",
+      "answer": "Orbit phone support is available 09:00 to 17:00 on weekdays."
+    }
+  ]
+}

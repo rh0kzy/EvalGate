@@ -18,6 +18,7 @@ class GoldenCase(BaseModel):
     expected_chunk_ids: list[str]
     source: str
     rights: str
+    synthetic: bool = False
 
 
 class CaseSet(BaseModel):
@@ -31,8 +32,9 @@ def load_cases(path: Path) -> CaseSet:
     """Load one golden case per JSONL line.
 
     A missing or empty file is an explicit error, never a silent zero-case pass.
-    Blank lines are ignored; malformed lines raise ``ValueError`` with the line
-    number, and Pydantic validates every case's required fields.
+    Blank lines and '#' header/comment lines are ignored so a JSONL file can
+    declare its synthetic origin and rights; malformed lines raise ``ValueError``
+    with the line number, and Pydantic validates every case's required fields.
     """
     file = Path(path)
     if not file.is_file():
@@ -40,7 +42,7 @@ def load_cases(path: Path) -> CaseSet:
 
     cases: list[GoldenCase] = []
     for line_number, line in enumerate(file.read_text(encoding="utf-8").splitlines(), start=1):
-        if not line.strip():
+        if not line.strip() or line.lstrip().startswith("#"):
             continue
         try:
             payload = json.loads(line)
