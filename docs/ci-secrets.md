@@ -52,11 +52,13 @@ OpenCode's Console changelog says: open the account menu in the top right corner
 
 Copy the key once at creation. Put it in the GitHub secret `EVALGATE_JUDGE_API_KEY`; never paste it into chat, a file, a commit or a PR body.
 
-Endpoint note: OpenCode says `/zen/go/v1` is still supported but recommends `/inference/go/openai/v1` for new OpenAI-compatible clients. Our configured `EVALGATE_JUDGE_BASE_URL` uses `https://opencode.ai/zen/go/v1/chat/completions`, which is the same endpoint this Hermes profile already uses successfully. If you prefer the canonical one, use `https://opencode.ai/inference/go/openai/v1/chat/completions`.
+Endpoint note: OpenCode's model list declares `hy4-flash` as `chat-completions` with base URL `https://opencode.ai/inference/go/openai/v1`. Use `https://opencode.ai/inference/go/openai/v1/chat/completions`. The older `/zen/go/v1` route still works but OpenCode recommends the canonical one for new clients.
 
-Current repository variables (verified with `gh variable list`): `EVALGATE_BASE_URL=https://evalgate-demo-rag.onrender.com`, `EVALGATE_JUDGE_BASE_URL=https://opencode.ai/zen/go/v1/chat/completions`, `EVALGATE_JUDGE_MODEL=hy4-flash`. Only `EVALGATE_JUDGE_API_KEY` is still missing. Both CI jobs warm up the Render free-tier service with a retrying `/health` call before evaluating, because a sleeping instance can exceed the adapter's 10s timeout.
+The judge sends `temperature=0`. `seed` is now opt-in through `EVALGATE_JUDGE_SEED`: opencode-go rejected an unsolicited `seed=42` with HTTP 400, so the default omits it and relies on temperature plus the in-process cache. Set `EVALGATE_JUDGE_SEED=42` only for providers that accept it. HTTP errors now include the provider's response body in the fail-closed message for diagnosis.
 
-The judge sends `temperature=0` and `seed=42`. If opencode-go rejects the `seed` parameter, the run fails closed with a configuration error; that is a code adaptation to make, not a reason to fake a score.
+Current repository variables (verified with `gh variable list`): `EVALGATE_BASE_URL=https://evalgate-demo-rag.onrender.com`, `EVALGATE_JUDGE_BASE_URL=https://opencode.ai/inference/go/openai/v1/chat/completions`, `EVALGATE_JUDGE_MODEL=hy4-flash`. `EVALGATE_JUDGE_API_KEY` is configured as a repository secret. Both CI jobs warm up the Render free-tier service with a retrying `/health` call before evaluating, because a sleeping instance can exceed the adapter's 10s timeout.
+
+
 
 ## What happens next
 

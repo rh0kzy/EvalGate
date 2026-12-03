@@ -2,9 +2,11 @@
 
 The judge model is configured through ``EVALGATE_JUDGE_MODEL`` (an explicit
 ``model`` argument overrides it) and every request is pinned to
-``temperature=0`` and ``seed=42``. A missing model/key, failed HTTP call or
-malformed response raises ``JudgeUnavailable``: there is no default score that
-could let a run pass with an untrustworthy judge.
+``temperature=0``. A ``seed`` is opt-in through ``EVALGATE_JUDGE_SEED``:
+gateways that reject unknown sampling parameters leave it unset and rely on
+temperature plus the in-process cache for stability. A missing model/key,
+failed HTTP call or malformed response raises ``JudgeUnavailable``: there is
+no default score that could let a run pass with an untrustworthy judge.
 """
 
 from __future__ import annotations
@@ -21,10 +23,16 @@ from evalgate.adapters import RetrievedChunk
 
 MODEL_ENV = "EVALGATE_JUDGE_MODEL"
 BASE_URL_ENV = "EVALGATE_JUDGE_BASE_URL"
+SEED_ENV = "EVALGATE_JUDGE_SEED"
 DEFAULT_BASE_URL = "https://api.openai.com/v1/chat/completions"
 TEMPERATURE = 0
-SEED = 42
 TIMEOUT_SECONDS = 10.0
+
+
+def optional_seed() -> int | None:
+    """Seed is opt-in: some gateways reject unknown sampling parameters."""
+    raw = os.getenv(SEED_ENV, "").strip()
+    return int(raw) if raw else None
 
 _SCORE_INSTRUCTION = 'Score from 0.0 to 1.0. Reply with JSON only: {"score": <number>}.'
 
@@ -150,9 +158,11 @@ class HttpJudge:
         payload: dict[str, Any] = {
             "model": self.model,
             "temperature": TEMPERATURE,
-            "seed": SEED,
             "messages": [{"role": "user", "content": prompt}],
         }
+        seed = optional_seed()
+        if seed is not None:
+            payload["seed"] = seed
         try:
             response = httpx.post(
                 self.base_url,
@@ -163,7 +173,9 @@ class HttpJudge:
             response.raise_for_status()
             data = response.json()
         except (httpx.HTTPError, ValueError, TypeError) as exc:
-            raise JudgeUnavailable(f"judge HTTP call failed: {exc}") from exc
+            response = getattr(exc, "response", None)
+            detail = (getattr(response, "text", "") or "")[:400]
+            raise JudgeUnavailable(f"judge HTTP call failed: {exc}; response: {detail}") from exc
 
         score = _extract_score(data)
         self._cache[key] = score
