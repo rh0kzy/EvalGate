@@ -38,6 +38,7 @@ jobs:
         env:
           EVALGATE_JUDGE_API_KEY: ${{ secrets.EVALGATE_JUDGE_API_KEY }}
           EVALGATE_JUDGE_MODEL: ${{ vars.EVALGATE_JUDGE_MODEL }}
+          EVALGATE_JUDGE_BASE_URL: ${{ vars.EVALGATE_JUDGE_BASE_URL }}
           EVALGATE_BASE_URL: ${{ vars.EVALGATE_BASE_URL }}
         run: |
           set -euo pipefail
@@ -132,6 +133,7 @@ jobs:
         uses: ./action
         env:
           EVALGATE_JUDGE_API_KEY: ${{ secrets.EVALGATE_JUDGE_API_KEY }}
+          EVALGATE_JUDGE_BASE_URL: ${{ vars.EVALGATE_JUDGE_BASE_URL }}
         with:
           cases: data/golden/v1.jsonl
           baseline: reports/baseline.json

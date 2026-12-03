@@ -34,6 +34,20 @@ gh secret list --repo rh0kzy/EvalGate
 gh variable list --repo rh0kzy/EvalGate
 ```
 
+## Using opencode-go as the judge
+
+The Hermes profile uses `provider: opencode-go`, `base_url: https://opencode.ai/zen/go/v1`, `api_mode: chat_completions` and default model `hy4-flash`. EvalGate's judge posts directly to a full chat-completions URL (it does not append a path), so set:
+
+```bash
+EVALGATE_JUDGE_BASE_URL='https://opencode.ai/zen/go/v1/chat/completions'
+EVALGATE_JUDGE_MODEL='hy4-flash'
+EVALGATE_JUDGE_API_KEY='...'   # your opencode-go key, from your own secret store
+```
+
+In GitHub, those become secret `EVALGATE_JUDGE_API_KEY` and variable `EVALGATE_JUDGE_MODEL`. `EVALGATE_JUDGE_BASE_URL` is read from the environment by the producer job, so add it as a repository variable too if you do not want to rely on the default. `EVALGATE_BASE_URL` stays the URL of the RAG app under test, not the LLM endpoint.
+
+The judge sends `temperature=0` and `seed=42`. If opencode-go rejects the `seed` parameter, the run fails closed with a configuration error; that is a code adaptation to make, not a reason to fake a score.
+
 ## What happens next
 
 1. Run the `eval-gate` workflow manually (`workflow_dispatch`) on `main`. Its
