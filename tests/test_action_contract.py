@@ -24,7 +24,9 @@ def _action() -> dict:
 def _workflow() -> dict:
     document = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     # PyYAML's YAML 1.1 resolver reads the unquoted `on:` key as boolean True.
-    return document.get("on", document.get(True))
+    if True in document:
+        document["on"] = document.pop(True)
+    return document
 
 
 def _gate_step(steps: list[dict]) -> dict:
@@ -65,7 +67,7 @@ def test_action_invokes_cli_with_required_inputs_and_http_judge():
 
 def test_workflow_triggers_on_pull_request_and_pins_python_312():
     workflow = _workflow()
-    assert "pull_request" in workflow
+    assert "pull_request" in workflow["on"]
     steps = workflow["jobs"]["eval-gate"]["steps"]
     setup = [step for step in steps if str(step.get("uses", "")).startswith("actions/setup-python@")]
     assert setup, "workflow must set up Python explicitly"

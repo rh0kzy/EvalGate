@@ -1,0 +1,51 @@
+name: EvalGate regression gate
+description: Run the EvalGate RAG regression gate and fail on a measured regression.
+
+inputs:
+  cases:
+    description: Golden cases JSONL file.
+    required: true
+  baseline:
+    description: Baseline EvalRun JSON file.
+    required: true
+  out:
+    description: Path of the machine-readable JSON report to write.
+    required: true
+  thresholds:
+    description: Thresholds YAML file.
+    required: true
+    default: config/thresholds.yaml
+  base-url:
+    description: Base URL of the RAG app (used with --adapter http).
+    required: true
+  judge:
+    description: Judge backend; http is the only mode allowed in CI.
+    required: true
+    default: http
+
+runs:
+  using: composite
+  steps:
+    - name: Install EvalGate
+      shell: bash
+      run: |
+        set -euo pipefail
+        python -m pip install --upgrade pip
+        python -m pip install -e .
+
+    - name: Run the regression gate
+      shell: bash
+      # The judge key is supplied by the caller's environment (from GitHub
+      # secrets); it is never an action input, an argument or a log line.
+      env:
+        EVALGATE_JUDGE_API_KEY: ${{ env.EVALGATE_JUDGE_API_KEY }}
+      run: |
+        set -euo pipefail
+        python -m cli.evalgate run \
+          --cases "${{ inputs.cases }}" \
+          --baseline "${{ inputs.baseline }}" \
+          --out "${{ inputs.out }}" \
+          --thresholds "${{ inputs.thresholds }}" \
+          --adapter http \
+          --base-url "${{ inputs.base-url }}" \
+          --judge "${{ inputs.judge }}"

@@ -1,0 +1,68 @@
+name: EvalGate regression gate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  eval-gate:
+    name: Fail on RAG regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Pinned runtime: python3.12 (see the setup-python step below).
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+
+      - name: Resolve baseline (main artifact, else committed seed)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          cp reports/baseline.json /tmp/baseline-seed.json
+          run_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/eval-gate.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty' || true)"
+          if [ -n "$run_id" ] && gh run download "$run_id" --name baseline.json --dir reports; then
+            echo "Using baseline.json artifact from main run ${run_id}"
+          else
+            cp /tmp/baseline-seed.json reports/baseline.json
+            echo "No baseline.json artifact on main; using committed seed (placeholder, not measured)"
+          fi
+          test -s reports/baseline.json
+
+      # action/action.yml invokes: python -m cli.evalgate run
+      #   --cases data/golden/v1.jsonl --baseline reports/baseline.json
+      #   --out report.json --thresholds config/thresholds.yaml
+      #   --adapter http --judge http
+      - name: Run EvalGate gate
+        uses: ./
+        env:
+          EVALGATE_JUDGE_API_KEY: ${{ secrets.EVALGATE_JUDGE_API_KEY }}
+        with:
+          cases: data/golden/v1.jsonl
+          baseline: reports/baseline.json
+          out: report.json
+          thresholds: config/thresholds.yaml
+          base-url: ${{ vars.EVALGATE_BASE_URL }}
+          judge: http
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report.json
+          path: report.json
+          if-no-files-found: warn
