@@ -8,6 +8,7 @@ from typing import Literal
 
 import httpx
 import typer
+from click.core import ParameterSource
 
 from evalgate.adapters import DeterministicStubAdapter, HttpRagAdapter, RagAdapter
 from evalgate.core import EvalRun, configure_judge_metrics, run_eval
@@ -55,6 +56,7 @@ def _build_adapter(
 
 @app.command("run")
 def run(
+    ctx: typer.Context,
     cases: Path = typer.Option(..., "--cases", help="Golden cases JSONL file."),
     baseline: Path = typer.Option(..., "--baseline", help="Baseline EvalRun JSON file."),
     out: Path = typer.Option(..., "--out", help="JSON report to write."),
@@ -64,10 +66,11 @@ def run(
     base_url: str | None = typer.Option(
         None, "--base-url", help="Base URL of the RAG app for --adapter http."
     ),
-    judge: Literal["fake", "http"] | None = typer.Option(
-        None,
+    judge: Literal["fake", "http"] = typer.Option(
+        "http",
         "--judge",
-        help="Judge backend: http (default for real runs) or fake (tests/demo only).",
+        help="Judge backend: http (default) or fake (tests/demo only). "
+        "The stub adapter selects fake unless --judge is explicit.",
     ),
     thresholds: Path = typer.Option(
         DEFAULT_THRESHOLDS_PATH,
@@ -76,7 +79,14 @@ def run(
     ),
 ) -> None:
     """Evaluate the golden set and block on a regression or a broken input."""
-    judge_mode = judge or ("fake" if adapter == "stub" else "http")
+    judge_mode = judge
+    judge_source = ctx.get_parameter_source("judge")
+    if (
+        judge_source is not None
+        and judge_source.name == ParameterSource.DEFAULT.name
+        and adapter == "stub"
+    ):
+        judge_mode = "fake"
     if judge_mode == "fake" or adapter == "stub":
         typer.echo(
             "WARNING: fake judge / stub adapter mode is for local tests and demos "

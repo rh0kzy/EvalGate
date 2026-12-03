@@ -144,6 +144,14 @@ def test_explicit_http_judge_is_recorded_when_configured(tmp_path, baseline, mon
     assert json.loads((tmp_path / "r.json").read_text())["judge_mode"] == "http"
 
 
+def test_default_judge_and_adapter_are_http(tmp_path, baseline, monkeypatch):
+    monkeypatch.delenv("EVALGATE_JUDGE_MODEL", raising=False)
+    monkeypatch.delenv("EVALGATE_JUDGE_API_KEY", raising=False)
+    result = _invoke(tmp_path, baseline)
+    assert result.exit_code == 2
+    assert "judge" in result.stderr.lower()
+
+
 def test_cli_exits_2_on_judge_unavailable(tmp_path, baseline, monkeypatch):
     monkeypatch.delenv("EVALGATE_JUDGE_MODEL", raising=False)
     monkeypatch.delenv("EVALGATE_JUDGE_API_KEY", raising=False)
