@@ -54,7 +54,9 @@ Copy the key once at creation. Put it in the GitHub secret `EVALGATE_JUDGE_API_K
 
 Endpoint note: OpenCode's model list declares `hy4-flash` as `chat-completions` with base URL `https://opencode.ai/inference/go/openai/v1`. Use `https://opencode.ai/inference/go/openai/v1/chat/completions`. The older `/zen/go/v1` route still works but OpenCode recommends the canonical one for new clients.
 
-The judge sends `temperature=0`. `seed` is now opt-in through `EVALGATE_JUDGE_SEED`: opencode-go rejected an unsolicited `seed=42` with HTTP 400, so the default omits it and relies on temperature plus the in-process cache. Set `EVALGATE_JUDGE_SEED=42` only for providers that accept it. HTTP errors now include the provider's response body in the fail-closed message for diagnosis.
+The judge sends `temperature=0`. `seed` is opt-in through `EVALGATE_JUDGE_SEED`: opencode-go rejected an unsolicited `seed=42` with HTTP 400, so the default omits it and relies on temperature plus the in-process cache. Set `EVALGATE_JUDGE_SEED=42` only for providers that accept it. HTTP errors now include the provider's response body in the fail-closed message for diagnosis.
+
+OpenCode Go also requires a stable `x-opencode-session` header and an identified user agent. Judges send `User-Agent: evalgate/1.0` and reuse one session id per judge instance; set `EVALGATE_JUDGE_SESSION_ID` if you want a fixed id across runs. Without that header the gateway returns `MissingSessionID` with HTTP 400. Source: https://opencode.ai/docs/console/go#where-can-i-use-it.
 
 Current repository variables (verified with `gh variable list`): `EVALGATE_BASE_URL=https://evalgate-demo-rag.onrender.com`, `EVALGATE_JUDGE_BASE_URL=https://opencode.ai/inference/go/openai/v1/chat/completions`, `EVALGATE_JUDGE_MODEL=hy4-flash`. `EVALGATE_JUDGE_API_KEY` is configured as a repository secret. Both CI jobs warm up the Render free-tier service with a retrying `/health` call before evaluating, because a sleeping instance can exceed the adapter's 10s timeout.
 

@@ -128,7 +128,10 @@ def test_http_judge_posts_pinned_model_temperature_and_auth(monkeypatch):
         assert payload["model"] == "judge-model"
         assert payload["temperature"] == 0
         assert "seed" not in payload
-        assert headers == {"Authorization": "Bearer test-key"}
+        assert headers["Authorization"] == "Bearer test-key"
+        assert headers["User-Agent"] == "evalgate/1.0"
+        assert headers["x-opencode-session"] == judge.session_id
+        assert headers["x-opencode-session"].startswith("evalgate-")
         assert timeout == pytest.approx(10.0)
         prompt = payload["messages"][0]["content"]
         assert "Q?" in prompt and "A" in prompt
@@ -147,6 +150,21 @@ def test_http_judge_seed_is_opt_in(monkeypatch):
     monkeypatch.setattr("evalgate.judge.httpx.post", fake_post)
     HttpJudge(model="judge-model", api_key="test-key").score_relevancy("Q?", "A")
     assert calls[0]["seed"] == 42
+
+
+def test_http_judge_session_id_from_env_is_stable(monkeypatch):
+    calls = []
+
+    def fake_post(url, *, json, headers, timeout):
+        calls.append(headers)
+        return _FakeResponse({"score": 0.5})
+
+    monkeypatch.setenv("EVALGATE_JUDGE_SESSION_ID", "ses_evalgate_fixed")
+    monkeypatch.setattr("evalgate.judge.httpx.post", fake_post)
+    judge = HttpJudge(model="judge-model", api_key="test-key")
+    judge.score_relevancy("Q1?", "A1")
+    judge.score_relevancy("Q2?", "A2")
+    assert [h["x-opencode-session"] for h in calls] == ["ses_evalgate_fixed"] * 2
 
 
 def test_http_judge_fails_closed_when_model_missing(monkeypatch):
