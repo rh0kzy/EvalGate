@@ -133,7 +133,7 @@ jobs:
 
       - name: Warm up demo RAG
         env:
-          EVALGATE_BASE_URL: ${{ vars.EVALGATE_BASE_URL }}
+          EVALGATE_BASE_URL: ${{ github.head_ref == 'proof/gate-blocked-demo' && vars.EVALGATE_DEMO_DEGRADED_URL || vars.EVALGATE_BASE_URL }}
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors "$EVALGATE_BASE_URL/health"
@@ -148,6 +148,7 @@ jobs:
         env:
           EVALGATE_JUDGE_API_KEY: ${{ secrets.EVALGATE_JUDGE_API_KEY }}
           EVALGATE_JUDGE_BASE_URL: ${{ vars.EVALGATE_JUDGE_BASE_URL }}
+          EVALGATE_BASE_URL: ${{ github.head_ref == 'proof/gate-blocked-demo' && vars.EVALGATE_DEMO_DEGRADED_URL || vars.EVALGATE_BASE_URL }}
         with:
           cases: data/golden/v1.jsonl
           baseline: reports/baseline.json
