@@ -16,7 +16,7 @@ Le log se termine par trois reasons réelles, mesurées avec le juge LLM opencod
 > gate blocked: faithfulness regressed by 0.7273, exceeds allowed drop 0.0300
 > gate blocked: answer_relevancy regressed by 0.9682, exceeds allowed drop 0.0300
 
-Rapport JSON téléchargé depuis l'artifact `report.json` du run : recall candidat 0.0, faithfulness 0.2727, answer relevancy 0.0. Baseline mesurée issue du run main https://github.com/rh0kzy/EvalGate/actions/runs/47204579580 : recall 1.0, faithfulness 1.0, answer relevancy 0.9614.
+Rapport JSON téléchargé depuis l'artifact `report.json` du run : recall candidat 0.0, faithfulness 0.2727, answer relevancy 0.0. baseline utilisée par la PR : https://github.com/rh0kzy/EvalGate/actions/runs/47202610926 (recall 1.0, faithfulness 1.0, answer relevancy 0.9682, `measured: true`)
 
 blocked PR receipt: https://github.com/rh0kzy/EvalGate/actions/runs/47204629212/job/144605289881 (blocage métrique réel)
 
