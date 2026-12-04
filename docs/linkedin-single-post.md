@@ -4,9 +4,9 @@ Aymen Belkadi. Un seul post, aucune publication faite, aucune réaction inventé
 
 ## Post à publier
 
-EvalGate a bloqué la PR 1 sur une régression de retrieval mesurée.
+EvalGate a bloqué la PR 1 sur trois régressions mesurées par un vrai juge LLM.
 
-retrieval_recall_at_5 passe de 1.0000 sur la baseline à 0.0000 sur le candidat. Chute autorisée : 0.0500. Le job est sorti en code 1 avec cette raison : "retrieval_recall_at_5 regressed by 1.0000, exceeds allowed drop 0.0500" (run : https://github.com/rh0kzy/EvalGate/actions/runs/47204629212/job/144605289881). La baseline a été mesurée en CI sur main (run : https://github.com/rh0kzy/EvalGate/actions/runs/47202610926), avec le juge opencode-go hy4-flash via l'endpoint OpenAI-compatible canonique.
+retrieval_recall_at_5 passe de 1.0000 à 0.0000 (delta -1.0000, seuil 0.0500). faithfulness de 1.0000 à 0.2727 (delta -0.7273, seuil 0.0300). answer_relevancy de 0.9682 à 0.0000 (delta -0.9682, seuil 0.0300). Le job est sorti en code 1 en 4m15s (run : https://github.com/rh0kzy/EvalGate/actions/runs/47204629212/job/144605289881). La baseline a été mesurée en CI sur main (run : https://github.com/rh0kzy/EvalGate/actions/runs/47202610926), avec le juge opencode-go hy4-flash via l'endpoint OpenAI-compatible canonique.
 
 Le corpus est écrit à la main, CC0, synthétique. Les scores sont des mesures LLM réelles, obtenues avec un vrai juge. Le rapport porte judge_mode http, adapter_mode http, synthetic false, measured true.
 
@@ -14,7 +14,7 @@ Sur votre RAG, comment fixez-vous le seuil de chute autorisé avant de laisser l
 
 ## Visuel à joindre
 
-Joindre `assets/evalgate-proof.mp4` (11 s, généré depuis la carte HTML/CSS/JS). Repli : `assets/evalgate-blocked.png`.
+Joindre `assets/evalgate-story.mp4` : film de 12 s en 5 scènes, généré en HTML/CSS/JS depuis `assets/evalgate-story.html`. Repli : `assets/evalgate-blocked.png`.
 
 ## Hashtags
 
